@@ -75,6 +75,11 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .detail dl{display:grid;grid-template-columns:170px 1fr;gap:6px 14px;margin:4px 0 10px;font-size:14px}
 .detail dt{color:var(--muted)} .detail dd{margin:0;overflow-wrap:anywhere}
 .detail ul{margin:4px 0 0;padding-left:18px}
+.orig{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--brick);color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:3px;min-height:48px;margin:2px 0 14px}
+.orig:hover{filter:brightness(1.08)}.orig small{font-weight:400;opacity:.85;font-size:13px}
+.orig.alt{background:transparent;color:var(--ink);border:1px solid var(--ink);margin-left:8px}
+.p-ended{background:var(--hover);color:var(--muted);border:1px solid var(--line)}
+@media(max-width:640px){.orig{display:flex;width:100%;justify-content:center;margin-left:0!important}}
 .pager{display:flex;justify-content:space-between;align-items:center;padding:12px;color:var(--muted);font-size:14px;flex-wrap:wrap;gap:8px}
 .pager span:last-child{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .empty{padding:40px 16px;text-align:center;color:var(--muted)}
@@ -367,10 +372,16 @@ function sourceList(r) {
   return `<ul>${(r.sources || []).map(s => `<li>${esc(s.source)}${s.funder ? ` (${esc(s.funder)})` : ""}${s.title ? `: ${esc(s.title)}` : ""} ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">open ↗</a>` : ""}</li>`).join("")}</ul>`;
 }
 
+const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
+function origBtn(url, label) {
+  if (!url || !/^https?:\/\//.test(url)) return "";
+  return `<a class="orig" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label || "View original")} <span aria-hidden="true">↗</span><small>${esc(hostOf(url))}</small></a>`;
+}
+function primaryUrl(r) { return r.url || ((r.sources || []).find(s => s.url) || {}).url || ""; }
 function detailHTML(r) {
   let rows, extra = "";
   if (state.tab === "projects") {
-    rows = [["IDs", (r.ids || []).join(", ")], ["Status", r.status], ["Funders / reporters", (r.funders || []).join(", ")],
+    rows = [["IDs", (r.ids || []).join(", ")], ["Status", r.status + (r.source_status && r.source_status !== r.status ? ` (end date passed; the source still says ${r.source_status})` : "")], ["Funders / reporters", (r.funders || []).join(", ")],
       ["Implementers", (r.implementers || []).join(", ")], ["Sectors", (r.sectors || []).join(", ")],
       ["Dates", `${fmtDate(r.start)} → ${fmtDate(r.end)}`], ["Commitment", money(r.commitment_usd)], ["Description", r.description]];
     const tenders = data.notices.filter(n => n.project_ref === r.id);
@@ -385,10 +396,11 @@ function detailHTML(r) {
     extra = `<strong>Published on:</strong>${sourceList(r)}`;
   } else {
     rows = [["Summary", r.summary], ["Also reported by", (r.also_reported_by || []).join(", ")]];
-    extra = `<p><a href="${esc(r.url)}" target="_blank" rel="noopener">Read the article ↗</a></p>`;
+    extra = "";
   }
   const dl = rows.filter(([, v]) => v && v !== "—" && v !== "— → —").map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
-  return `<tr class="detail"><td colspan="${COLS[state.tab].length}"><dl>${dl}</dl>${extra}</td></tr>`;
+  const btn = origBtn(primaryUrl(r), state.tab === "news" ? "Read the full article" : state.tab === "notices" ? "View the original notice" : "View the original project page");
+  return `<tr class="detail"><td colspan="${COLS[state.tab].length}">${btn}<dl>${dl}</dl>${extra}</td></tr>`;
 }
 
 function render() {
@@ -511,6 +523,10 @@ async function load(name, fallback) {
 }
 (async () => {
   [data.projects, data.notices, data.news, data.meta] = await Promise.all([load("projects", []), load("notices", []), load("news", []), load("meta", {})]);
+  for (const p of data.projects) {
+    const st = p.source_status || p.status; p.source_status = st;
+    p.status = (st === "Active" || st === "Pipeline") && p.end && p.end < today ? "Ended" : st;
+  }
   loadFromURL(); renderStats(); setupFilters(); render();
 })();
 </script>

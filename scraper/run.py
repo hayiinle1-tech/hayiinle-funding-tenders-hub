@@ -85,6 +85,17 @@ def main() -> int:
     link(projects, notices)
 
     t = today()
+    # A project the source still calls Active or Pipeline is marked Ended once its end date has
+    # passed. The source's own word is kept in source_status. Recomputed on every run.
+    ended = 0
+    for p in projects:
+        st = p.get("source_status") or p.get("status")
+        p["source_status"] = st
+        if st in ("Active", "Pipeline") and p.get("end") and p["end"] < t:
+            p["status"] = "Ended"; ended += 1
+        else:
+            p["status"] = st
+    log(f"  {ended} projects past their end date marked Ended")
     meta = {
         "updated_at": now_iso(),
         "country": config.get("defaults", {}).get("country_code", "SO"),
@@ -94,6 +105,7 @@ def main() -> int:
         "multi_source_projects": sum(1 for p in projects if p["source_count"] > 1),
         "active_projects": sum(1 for p in projects if p["status"] == "Active"),
         "total_commitment_usd": sum(p["commitment_usd"] or 0 for p in projects if p["status"] in ("Active", "Pipeline")),
+        "ended_projects": sum(1 for p in projects if p["status"] == "Ended"),
         "notice_count": len(notices),
         "open_notices": sum(1 for n in notices if n.get("deadline") and n["deadline"] >= t),
         "new_notices_today": sum(1 for n in notices if n.get("first_seen", "") >= t) if previous else 0,

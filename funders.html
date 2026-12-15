@@ -114,6 +114,10 @@ details.notes ul{padding-left:1.2em}
 .hub a[aria-current=page]{background:var(--brick);color:#fff;opacity:1}
 .hub a:hover{opacity:1}
 @media(max-width:560px){.hub .brand{width:100%}.hub a{flex:1;justify-content:center}}
+.obtns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.orig{display:inline-flex;align-items:center;gap:8px;background:var(--brick);color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:3px;min-height:48px}
+.orig.alt{background:transparent;color:var(--ink);border:1px solid var(--ink);font-weight:500}
+@media(max-width:640px){.obtns .orig{flex:1 1 100%;justify-content:center}}
 </style>
 </head>
 <body>
@@ -384,7 +388,10 @@ function go(reset=true){
     const main=`<tr class="row" tabindex="0" data-n="${id}" aria-expanded="${isOpen}"><td data-l="Organisation">${esc(r.n)}${r.w?`<div class="type" style="font-size:12px">${esc(r.w.slice(0,3).join(" · "))}</div>`:""}</td><td data-l="Type" class="type">${esc(r.t)}</td><td data-l="Based in">${esc(r.h)}</td><td data-l="African countries" class="num">${r.c.length}</td><td data-l="IATI projects" class="num">${r.a?fmt(r.a):""}</td><td data-l="Humanitarian US$" class="num">${money(r.u)}</td><td data-l="Somalia">${r.c.includes("SO")?'<span class="som">Yes</span>':""}</td></tr>`;
     if(!isOpen)return main;
     const list=r.c.map(c=>NAMES[c]||c).sort().map(n=>`<span>${esc(n)}</span>`).join("");
-    return main+`<tr class="detail"><td colspan="7"><dl><dt>Type</dt><dd>${esc(r.t)}</dd><dt>Based in</dt><dd>${esc(r.h)}</dd>${r.w?`<dt>Areas of work</dt><dd>${esc(r.w.join(", "))}</dd>`:""}${r.k?`<dt>Also listed as</dt><dd>${esc(r.k.join("; "))}</dd>`:""}${r.o?`<dt>Country offices grouped here</dt><dd>${esc(r.o.join("; "))}</dd>`:""}<dt>Data sources</dt><dd>${esc(r.src)}</dd>${r.u?`<dt>Humanitarian funding</dt><dd>${esc("$"+fmt(r.u))} (2024–26, FTS)</dd>`:""}${r.a?`<dt>IATI projects</dt><dd>${fmt(r.a)}</dd>`:""}${r.web?`<dt>Official website</dt><dd><a href="${esc(r.web)}" target="_blank" rel="noopener noreferrer">${esc(r.web.replace(/^https?:\/\//,"").replace(/\/$/,""))}</a></dd>`:""}<dt>Works in Somalia</dt><dd>${r.c.includes("SO")?"Yes"+(r.sr?` (${esc(r.sr)})`:""):"No"}</dd></dl><div class="type" style="margin-top:10px">Works in ${r.c.length} African ${r.c.length===1?"country":"countries"}:</div><div class="cl">${list}</div></td></tr>`;
+    const srcSite = /IATI/.test(r.src) ? ["https://d-portal.org/", "IATI data on d-portal (source site)"] : ["https://fts.unocha.org/", "OCHA FTS (source site)"];
+    const btns = (r.web ? `<a class="orig" href="${esc(r.web)}" target="_blank" rel="noopener noreferrer">Visit official website ↗</a>` : "")
+      + `<a class="orig${r.web ? " alt" : ""}" href="${srcSite[0]}" target="_blank" rel="noopener noreferrer">${r.web ? "Source: " : "View original: "}${srcSite[1]} ↗</a>`;
+    return main+`<tr class="detail"><td colspan="7"><div class="obtns">${btns}</div><dl><dt>Type</dt><dd>${esc(r.t)}</dd><dt>Based in</dt><dd>${esc(r.h)}</dd>${r.w?`<dt>Areas of work</dt><dd>${esc(r.w.join(", "))}</dd>`:""}${r.k?`<dt>Also listed as</dt><dd>${esc(r.k.join("; "))}</dd>`:""}${r.o?`<dt>Country offices grouped here</dt><dd>${esc(r.o.join("; "))}</dd>`:""}<dt>Data sources</dt><dd>${esc(r.src)}</dd>${r.u?`<dt>Humanitarian funding</dt><dd>${esc("$"+fmt(r.u))} (2024–26, FTS)</dd>`:""}${r.a?`<dt>IATI projects</dt><dd>${fmt(r.a)}</dd>`:""}${r.web?`<dt>Official website</dt><dd><a href="${esc(r.web)}" target="_blank" rel="noopener noreferrer">${esc(r.web.replace(/^https?:\/\//,"").replace(/\/$/,""))}</a></dd>`:""}<dt>Works in Somalia</dt><dd>${r.c.includes("SO")?"Yes"+(r.sr?` (${esc(r.sr)})`:""):"No"}</dd></dl><div class="type" style="margin-top:10px">Works in ${r.c.length} African ${r.c.length===1?"country":"countries"}:</div><div class="cl">${list}</div></td></tr>`;
   }).join(""):`<tr><td colspan="7" class="empty">No organisations match these filters. Try removing one of the tags above.</td></tr>`;
   $("more").hidden=rows.length<=shown;
   $("more").textContent=`Show ${Math.min(50,rows.length-shown)} more`;
