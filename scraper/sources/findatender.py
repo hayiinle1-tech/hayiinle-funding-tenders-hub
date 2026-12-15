@@ -3,6 +3,8 @@ that mention Somalia or Somali places. Reads everything updated since the last f
 and keeps earlier finds in data/cache_findatender.json."""
 from __future__ import annotations
 
+import time
+
 from datetime import datetime, timedelta, timezone
 
 from common import SOMALI_PLACES, clean, get_json, iso_date, log, remember
@@ -39,6 +41,7 @@ def fetch(cfg: dict) -> dict:
                 "description": clean(t.get("description"), 400),
             })
         url, params = (data.get("links") or {}).get("next"), None
+        time.sleep(1)  # the API allows only a few requests a minute before it answers 429
     rows = remember("findatender", fresh)
     log(f"  UK Find a Tender: {len(fresh)} new Somalia notices in {pages} pages, {len(rows)} kept")
     return {"projects": [], "notices": rows, "news": []}

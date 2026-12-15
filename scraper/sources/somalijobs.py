@@ -6,18 +6,23 @@ drop off the site's first page. Listing pages show no deadline, only the posting
 """
 from __future__ import annotations
 
+import http.cookiejar
 import json
 import re
 import time
+import urllib.parse
+import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
 
-from common import clean, http_get, iso_date, log
+from common import USER_AGENT, clean, iso_date, log
 
-BASE = "https://somalijobs.com/tenders"
+SITE = "https://somalijobs.com"
+BASE = f"{SITE}/tenders"
+LIST = f"{SITE}/tenders/fetch/"  # the tenders page fills its list from this request after it loads
 CACHE = Path(__file__).resolve().parents[2] / "data" / "cache_somalijobs.json"
-CARD = re.compile(r'<a href="(https://somalijobs\.com/tenders/[^"]+)" class="jobs-listing-container">(.*?)</a>', re.S)
+CARD = re.compile(r'<a href="((?:https://somalijobs\.com)?/tenders/[^"]+)" class="jobs-listing-container">(.*?)</a>', re.S)
 TITLE = re.compile(r'<h2 class="jobs-listing-title">(.*?)</h2>', re.S)
 META = re.compile(r'<p class="jobs-listing-multiple-items[^"]*">(.*?)</p>', re.S)
 MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
@@ -93,22 +98,53 @@ def parse(html: str, today: date | None = None) -> list[dict]:
             "source": "Somali Jobs", "source_id": sid.group(1), "title": title[:1].upper() + title[1:],
             "type": _type(title), "published": _posted(when, today), "deadline": None, "deadline_time": "",
             "organization": org.title(), "funder": org.title(), "reference": "", "project_ids": [],
-            "project_name": "", "method": "", "contact": {}, "url": unescape(url),
+            "project_name": "", "method": "", "contact": {}, "url": unescape(url if url.startswith("http") else SITE + url),
             "description": f"Location: {place}" if place else "",
         })
     return out
 
 
+class _Site:
+    """Reads the tenders list the way the page itself does: open the page, then ask for
+    the list with the page's own token and cookie."""
+
+    def __init__(self, timeout: int = 45):
+        self.timeout = timeout
+        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        page = self.get(BASE)
+        tok = re.search(r'api_token\s*=\s*["\']([^"\']+)', page)
+        self.token = tok.group(1) if tok else ""
+
+    def get(self, url: str, timeout: int | None = None) -> str:
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,*/*"})
+        with self.opener.open(req, timeout=timeout or self.timeout) as r:
+            return r.read().decode("utf-8", "replace")
+
+    def listing(self, page: int) -> str:
+        data = urllib.parse.urlencode({"page": page, "filter_locations": "[]", "filter_dateposted": "[]",
+                                       "filter_search": "", "sortby": "newest"}).encode()
+        headers = {"User-Agent": USER_AGENT, "Referer": BASE, "X-Requested-With": "XMLHttpRequest", "Accept": "*/*",
+                   "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"}
+        if self.token:
+            headers["CSRF-Token"] = self.token
+        with self.opener.open(urllib.request.Request(LIST, data=data, headers=headers), timeout=self.timeout) as r:
+            return r.read().decode("utf-8", "replace")
+
+
 def fetch(cfg: dict) -> dict:
-    pages = int(cfg.get("pages", 1))
+    pages = int(cfg.get("pages", 3))
     keep_days = int(cfg.get("keep_days", 45))
     found: dict[str, dict] = {}
-    for p in range(1, pages + 1):
-        url = BASE if p == 1 else f"{BASE}?page={p}"
+    site = None
+    try:
+        site = _Site()
+    except Exception as e:  # site often times out; keep the cache
+        log(f"  Somali Jobs page failed: {e}")
+    for p in range(1, pages + 1 if site else 1):
         try:
-            rows = parse(http_get(url, timeout=45).decode("utf-8", "replace"))
-        except Exception as e:  # site often times out; keep the cache
-            log(f"  Somali Jobs page {p} failed: {e}")
+            rows = parse(site.listing(p))
+        except Exception as e:
+            log(f"  Somali Jobs list page {p} failed: {e}")
             break
         if not rows:
             break
@@ -126,7 +162,7 @@ def fetch(cfg: dict) -> dict:
             r["deadline"] = cache[r["source_id"]].get("deadline")
             continue
         try:
-            r["deadline"] = deadline_from(http_get(r["url"], timeout=30, retries=1).decode("utf-8", "replace"))
+            r["deadline"] = deadline_from(site.get(r["url"], timeout=30))
         except Exception as e:
             log(f"  Somali Jobs detail failed: {e}")
         time.sleep(1)
