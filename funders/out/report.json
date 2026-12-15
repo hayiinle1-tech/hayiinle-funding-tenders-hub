@@ -1,0 +1,130 @@
+{
+ "af": {
+  "before": 1317,
+  "after": 1224,
+  "merged_duplicates": 187,
+  "families": 21,
+  "offices_grouped": 97,
+  "codes_resolved": 53,
+  "still_unnamed": 8,
+  "with_areas": 813,
+  "areas": [
+   [
+    "Governance and civil society",
+    318
+   ],
+   [
+    "Health and nutrition",
+    264
+   ],
+   [
+    "Agriculture and food security",
+    192
+   ],
+   [
+    "Education",
+    176
+   ],
+   [
+    "Economic growth and trade",
+    130
+   ],
+   [
+    "Rural and urban development",
+    113
+   ],
+   [
+    "Water and sanitation",
+    112
+   ],
+   [
+    "Protection, gender and rights",
+    106
+   ],
+   [
+    "Humanitarian and emergency",
+    104
+   ],
+   [
+    "Infrastructure and energy",
+    78
+   ],
+   [
+    "Social protection and jobs",
+    70
+   ],
+   [
+    "Environment and climate",
+    60
+   ],
+   [
+    "Peace and security",
+    59
+   ]
+  ]
+ },
+ "so": {
+  "before": 669,
+  "after": 577,
+  "merged_duplicates": 134,
+  "families": 15,
+  "offices_grouped": 53,
+  "codes_resolved": 61,
+  "still_unnamed": 13,
+  "with_areas": 257,
+  "areas": [
+   [
+    "Humanitarian and emergency",
+    121
+   ],
+   [
+    "Governance and civil society",
+    113
+   ],
+   [
+    "Health and nutrition",
+    104
+   ],
+   [
+    "Agriculture and food security",
+    101
+   ],
+   [
+    "Education",
+    79
+   ],
+   [
+    "Rural and urban development",
+    60
+   ],
+   [
+    "Economic growth and trade",
+    54
+   ],
+   [
+    "Protection, gender and rights",
+    46
+   ],
+   [
+    "Infrastructure and energy",
+    43
+   ],
+   [
+    "Water and sanitation",
+    41
+   ],
+   [
+    "Social protection and jobs",
+    33
+   ],
+   [
+    "Peace and security",
+    26
+   ],
+   [
+    "Environment and climate",
+    16
+   ]
+  ]
+ }
+}
