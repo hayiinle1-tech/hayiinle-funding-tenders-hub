@@ -127,8 +127,17 @@ class _Site:
                    "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"}
         if self.token:
             headers["CSRF-Token"] = self.token
-        with self.opener.open(urllib.request.Request(LIST, data=data, headers=headers), timeout=self.timeout) as r:
-            return r.read().decode("utf-8", "replace")
+        last = None
+        for attempt in range(3):  # the site's server is slow and often answers 522 or times out
+            try:
+                with self.opener.open(urllib.request.Request(LIST, data=data, headers=headers), timeout=self.timeout) as r:
+                    return r.read().decode("utf-8", "replace")
+            except Exception as e:  # noqa: BLE001
+                last = e
+                if getattr(e, "code", 500) in (400, 401, 403, 404, 429):
+                    break
+                time.sleep(10 * (attempt + 1))
+        raise RuntimeError(last)
 
 
 def fetch(cfg: dict) -> dict:
