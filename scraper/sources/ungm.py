@@ -52,8 +52,9 @@ def _post(opener, token: str, payload: dict, retries: int = 3, timeout: int = 60
     body = json.dumps(payload).encode("utf-8")
     headers = {"User-Agent": USER_AGENT, "Content-Type": "application/json", "Accept": "text/html,*/*",
                "X-Requested-With": "XMLHttpRequest", "Referer": PAGE_URL}
-    if token:
+    if token:  # the page's own search form sends its token under both names
         headers["__RequestVerificationToken"] = token
+        headers["RequestVerificationToken"] = token
     last = None
     for attempt in range(1, retries + 1):
         try:

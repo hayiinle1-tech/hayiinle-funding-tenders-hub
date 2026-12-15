@@ -1,30 +1,29 @@
-"""Probe round 3 (test branch only): run the fixed sources and look at how Somali Jobs loads its list."""
-import json, re, sys, urllib.request, urllib.error
+"""Probe round 4 (test branch only): UNGM with both token headers; Somali Jobs list request as its page makes it."""
+import http.cookiejar, json, re, sys, urllib.parse, urllib.request, urllib.error
 sys.path.insert(0, "scraper"); sys.path.insert(0, "scraper/sources")
 from common import USER_AGENT
 cfg = json.load(open("sources.json"))
-for name in ["ungm", "eutenders", "grantsgov"]:
-    print("==", name)
-    mod = __import__(name)
-    try:
-        out = mod.fetch({**cfg.get("defaults", {}), **cfg["sources"][name]})
-        ns = out["notices"]; print("   notices:", len(ns))
-        for n in ns[:8]: print("   -", n.get("deadline"), "|", n.get("organization", "")[:25], "|", n["title"][:90], "|", n["url"][:70])
-    except Exception as e:
-        print("   FAILED:", e)
-
-def get(url):
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"}), timeout=60) as r:
-            b = r.read().decode("utf-8", "replace"); print("   ", url, r.status, len(b)); return b
-    except urllib.error.HTTPError as e:
-        print("   ", url, "HTTP", e.code); return ""
-print("== Somali Jobs listing script")
-js = get("https://somalijobs.com/v3/src/editing-js/tenders/listing.js")
-for m in sorted(set(re.findall(r'["\'`]([^"\'`\s]*(?:/api|ajax|fetch|load|tenders)[^"\'`\s]*)["\'`]', js)))[:30]: print("   str:", m)
-for m in re.findall(r'(?:\$\.(?:ajax|get|post|getJSON)|fetch)\s*\(([^;]{0,300})', js)[:8]: print("   call:", re.sub(r"\s+", " ", m)[:300])
-main = get("https://somalijobs.com/v3/src/editing-js/main.js")
-for m in sorted(set(re.findall(r'["\'`]([^"\'`\s]*(?:/api|ajax)[^"\'`\s]*)["\'`]', main)))[:20]: print("   main str:", m)
-print("== Somali Jobs sitemap")
-sm = get("https://somalijobs.com/sitemap.xml")
-print("   locs:", re.findall(r"<loc>([^<]+)</loc>", sm)[:10])
+print("== ungm")
+import ungm
+try:
+    ns = ungm.fetch({**cfg.get("defaults", {}), **cfg["sources"]["ungm"]})["notices"]
+    print("   notices:", len(ns))
+    for n in ns[:6]: print("   -", n["deadline"], "|", n["organization"][:20], "|", n["title"][:90])
+except Exception as e:
+    print("   FAILED:", e)
+print("== somalijobs page tokens")
+op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+page = op.open(urllib.request.Request("https://somalijobs.com/tenders", headers={"User-Agent": USER_AGENT}), timeout=60).read().decode("utf-8", "replace")
+for m in re.findall(r'(?:api_token|csrf)[^\n]{0,80}', page, re.I)[:6]: print("   tok line:", re.sub(r'([A-Za-z0-9_-]{6})[A-Za-z0-9_-]{10,}', r'\1…', m))
+print("   sortby:", re.findall(r'<option[^>]*value="([^"]*)"', page[page.find('id="sortby"'):page.find('id="sortby"') + 800])[:6])
+tok = re.search(r'api_token\s*=\s*["\']([^"\']+)', page)
+data = urllib.parse.urlencode({"page": 1, "filter_locations": "[]", "filter_dateposted": "[]", "filter_search": "", "sortby": ""}).encode()
+h = {"User-Agent": USER_AGENT, "Referer": "https://somalijobs.com/tenders", "X-Requested-With": "XMLHttpRequest",
+     "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "Accept": "*/*"}
+if tok: h["CSRF-Token"] = tok.group(1)
+try:
+    b = op.open(urllib.request.Request("https://somalijobs.com/tenders/fetch/", data=data, headers=h), timeout=60).read().decode("utf-8", "replace")
+    print("   fetch bytes", len(b), "| tender links", len(re.findall(r'/tenders/[a-z0-9-]+/\d+/', b)))
+    print("   head:", re.sub(r"\s+", " ", b)[:1800])
+except urllib.error.HTTPError as e:
+    print("   fetch HTTP", e.code, e.read()[:300])
