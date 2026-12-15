@@ -5,79 +5,121 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hayiinle Hub · Somalia Projects & Tenders Tracker</title>
 <meta name="description" content="Development projects and tenders in Somalia from the World Bank, AfDB, UN agencies, donors and the wider web — merged, de-duplicated and refreshed every 3 hours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  :root{--blue:#4189DD;--blue-d:#1f5fa8;--ink:#14213d;--muted:#5b6475;--line:#e3e8ef;--bg:#f5f7fb;--card:#fff;--green:#1a8f5a;--amber:#b7791f;--red:#c0392b}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
-  a{color:var(--blue-d)}
-  header{background:linear-gradient(135deg,var(--blue-d),var(--blue));color:#fff;padding:28px 0 70px}
-  .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-  header h1{margin:0 0 6px;font-size:26px;display:flex;align-items:center;gap:10px}
-  header p{margin:0;opacity:.92}
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:-48px}
-  .stat{background:var(--card);border-radius:12px;padding:16px 18px;box-shadow:0 2px 10px rgba(20,33,61,.08)}
-  .stat .v{font-size:25px;font-weight:700}
-  .stat .l{color:var(--muted);font-size:13px}
-  .stat.live{outline:2px solid var(--blue);outline-offset:-2px}
-  .tabs{display:flex;gap:6px;margin:26px 0 12px;border-bottom:1px solid var(--line);overflow-x:auto}
-  .tab{background:none;border:0;padding:10px 16px;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
-  .tab.on{color:var(--blue-d);border-color:var(--blue)}
-  .tab .n{background:var(--line);border-radius:10px;padding:1px 8px;font-size:12px;margin-left:4px}
-  .controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
-  .controls input,.controls select{padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff;max-width:100%}
-  .controls input[type=search]{flex:1;min-width:220px}
-  .filters{background:var(--card);border-radius:12px;box-shadow:0 2px 10px rgba(20,33,61,.06);padding:14px;margin-bottom:12px}
-  .filters .controls:last-child{margin-bottom:0}
-  .filters label{font-size:12px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:4px}
-  .daterow{align-items:flex-end}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--ink)}
-  .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
-  .hint{font-size:12px;color:var(--muted);margin:-4px 0 10px}
-  .hint code{background:#eef2f8;padding:1px 5px;border-radius:4px}
-  .active-filters{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .link{background:none;border:0;color:var(--blue-d);cursor:pointer;text-decoration:underline;font-size:13px;padding:0}
-  mark{background:#fff3b0;color:inherit;padding:0 1px;border-radius:2px}
-  .btn{padding:9px 14px;border:1px solid var(--blue);background:#fff;color:var(--blue-d);border-radius:8px;font-weight:600;cursor:pointer}
-  .btn:hover:not(:disabled){background:var(--blue);color:#fff}
-  .btn:disabled{opacity:.4;cursor:default}
-  .card{background:var(--card);border-radius:12px;box-shadow:0 2px 10px rgba(20,33,61,.06);overflow:auto}
-  table{width:100%;border-collapse:collapse;min-width:820px}
-  th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:#fafbfd;cursor:pointer;user-select:none;white-space:nowrap}
-  th.sorted::after{content:" ▾"} th.sorted.asc::after{content:" ▴"}
-  tr.row{cursor:pointer} tr.row:hover td{background:#f8fbff}
-  td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .name{font-weight:600}
-  .sub{color:var(--muted);font-size:13px}
-  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;margin:1px 2px 1px 0}
-  .p-active,.p-open{background:#e3f5ec;color:var(--green)}
-  .p-closed,.p-past,.p-cancelled,.p-finalisation,.p-unknown{background:#eef0f3;color:var(--muted)}
-  .p-pipeline,.p-soon{background:#fdf3e1;color:var(--amber)}
-  .p-dropped,.p-suspended{background:#fbe9e7;color:var(--red)}
-  .p-new{background:var(--red);color:#fff}
-  .p-src{background:#e8f0fb;color:var(--blue-d)}
-  .detail td{background:#fbfcfe}
-  .detail dl{display:grid;grid-template-columns:170px 1fr;gap:6px 14px;margin:4px 0 10px}
-  .detail dt{color:var(--muted)} .detail dd{margin:0}
-  .detail ul{margin:4px 0 0;padding-left:18px}
-  .pager{display:flex;justify-content:space-between;align-items:center;padding:12px;color:var(--muted);font-size:14px;flex-wrap:wrap;gap:8px}
-  .empty{padding:40px;text-align:center;color:var(--muted)}
-  footer.wrap{color:var(--muted);font-size:13px;padding-top:28px;padding-bottom:40px}
-  .srcs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-  .srcs span{background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 10px}
-  .ok{color:var(--green)} .bad{color:var(--red)}
-  @media (max-width:600px){header h1{font-size:21px}.detail dl{grid-template-columns:1fr}}
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141414,#ece9e4);--muted:light-dark(#5c5852,#a8a39b);--panel:light-dark(#ffffff,#211e1b);--line:light-dark(#cfcac2,#3a3631);--rule:light-dark(#141414,#ece9e4);--brick:#c8371e;--brick-soft:light-dark(#f4d9d2,#4a2219);--green:light-dark(#1d6b45,#7fd1a6);--green-soft:light-dark(#dcefe4,#1f3a2c);--amber:light-dark(#8a5a12,#e6b866);--amber-soft:light-dark(#f6ead3,#3d3020);--hover:light-dark(#f6f4f1,#26231f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--brick)}
+
+/* shared hub bar */
+.hub{background:var(--ink);color:var(--bg)}
+.hub .in{max-width:1320px;margin:0 auto;padding:8px max(4vw,16px);display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap}
+.hub .brand{font-weight:700;letter-spacing:.01em;margin-right:auto;font-size:16px}
+.hub .brand small{font-weight:400;opacity:.7;margin-left:6px}
+.hub a{color:var(--bg);text-decoration:none;padding:9px 14px;border-radius:3px;font-size:15px;min-height:44px;display:inline-flex;align-items:center;opacity:.8}
+.hub a[aria-current=page]{background:var(--brick);color:#fff;opacity:1}
+.hub a:hover{opacity:1}
+@media(max-width:560px){.hub .brand{width:100%}.hub a{flex:1;justify-content:center}}
+
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:clamp(24px,3.5vw,48px) 0 14px}
+header h1{font-size:clamp(30px,4.4vw,50px);line-height:1.05;font-weight:700;margin:0;letter-spacing:-.01em;text-wrap:balance}
+header p{margin:12px 0 0;color:var(--muted);max-width:72ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:3px solid var(--rule);border-bottom:1px solid var(--rule);margin-top:8px}
+.stat{padding:14px 14px 12px 0;border-right:1px solid var(--line);padding-left:14px}
+.stat:first-child{padding-left:0}.stat:last-child{border-right:0}
+.stat .v{font-size:clamp(26px,3vw,38px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.stat .l{color:var(--muted);font-size:13px;margin-top:6px}
+.stat.live .v{color:var(--brick)}
+.tabs{display:flex;gap:4px;margin:22px 0 12px;border-bottom:2px solid var(--rule);overflow-x:auto;scrollbar-width:none}
+.tab{background:none;border:0;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;min-height:44px}
+.tab.on{color:var(--ink);border-color:var(--brick);font-weight:700}
+.tab .n{background:var(--line);color:var(--ink);border-radius:999px;padding:1px 8px;font-size:12px;margin-left:4px;font-variant-numeric:tabular-nums}
+.filters{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:16px;margin-bottom:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:flex-end}
+.controls:last-child{margin-bottom:0}
+.controls input,.controls select{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:3px;background:var(--panel);color:var(--ink);min-height:44px;max-width:100%}
+.controls input[type=search]{flex:1 1 280px}
+.filters label{font-size:13px;font-weight:500;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+input:focus-visible,select:focus-visible,button:focus-visible,tr.row:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);min-height:38px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.hint{font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.hint code{background:var(--hover);padding:1px 5px;border-radius:3px;font-size:12.5px}
+.active-filters{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.link{background:none;border:0;color:var(--brick);cursor:pointer;text-decoration:underline;font:inherit;font-size:14px;padding:6px 0;min-height:36px}
+mark{background:var(--brick-soft);color:inherit;padding:0 1px;border-radius:2px}
+.btn{font:inherit;font-size:15px;padding:9px 16px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:3px;cursor:pointer;min-height:44px}
+.btn:hover:not(:disabled){background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.35;cursor:default}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;font-weight:500;color:var(--muted);border-bottom:2px solid var(--rule);cursor:pointer;user-select:none;white-space:nowrap}
+th.sorted{color:var(--ink)}th.sorted::after{content:" ▾"} th.sorted.asc::after{content:" ▴"}
+tr.row{cursor:pointer} tr.row:hover td{background:var(--hover)}
+td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.name{font-weight:500}
+.sub{color:var(--muted);font-size:13px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;margin:1px 2px 1px 0}
+.p-active,.p-open{background:var(--green-soft);color:var(--green)}
+.p-closed,.p-past,.p-cancelled,.p-finalisation,.p-unknown{background:var(--hover);color:var(--muted);border:1px solid var(--line)}
+.p-pipeline,.p-soon{background:var(--amber-soft);color:var(--amber)}
+.p-dropped,.p-suspended{background:var(--brick-soft);color:var(--brick)}
+.p-new{background:var(--brick);color:#fff}
+.p-src{background:var(--hover);color:var(--ink);border:1px solid var(--line)}
+.detail td{background:light-dark(#faf9f7,#1d1a17);padding:14px 16px 18px}
+.detail dl{display:grid;grid-template-columns:170px 1fr;gap:6px 14px;margin:4px 0 10px;font-size:14px}
+.detail dt{color:var(--muted)} .detail dd{margin:0;overflow-wrap:anywhere}
+.detail ul{margin:4px 0 0;padding-left:18px}
+.pager{display:flex;justify-content:space-between;align-items:center;padding:12px;color:var(--muted);font-size:14px;flex-wrap:wrap;gap:8px}
+.pager span:last-child{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.empty{padding:40px 16px;text-align:center;color:var(--muted)}
+footer.wrap{color:var(--muted);font-size:13.5px;padding-top:28px;padding-bottom:40px}
+.srcs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.srcs span{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:4px 10px}
+.ok{color:var(--green)} .bad{color:var(--brick)}
+@media(max-width:900px){
+  .card{overflow:visible}
+  .stack thead{display:none}
+  .stack tr.row{display:block;padding:10px 4px;border-bottom:1px solid var(--line)}
+  .stack tr.row td{display:flow-root;border:0;padding:3px 10px 3px 8.5em;text-align:start;white-space:normal}
+  .stack tr.row td::before{content:attr(data-l);float:left;width:8em;margin-left:-8.5em;color:var(--muted);font-size:12.5px}
+  .stack tr.row td:first-child{padding-left:10px;font-size:15.5px}
+  .stack tr.row td:first-child::before{display:none}
+  .stack tr.row td:empty{display:none}
+  .stack tr.detail td{display:block}
+  .sortbar{display:flex}
+}
+.sortbar{display:none;gap:8px;align-items:center;margin:0 0 10px;font-size:14px;color:var(--muted)}
+.sortbar select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:3px;background:var(--panel);color:var(--ink);min-height:44px;flex:1}
+@media(max-width:640px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{padding-left:0;padding-right:10px}
+  .stat:nth-child(2n){padding-left:12px;border-right:0}
+  .stat:nth-child(n+3){border-top:1px solid var(--line)}
+  .controls>*{flex:1 1 100%}
+  .controls label{flex:1 1 calc(50% - 5px)}
+  .controls label:first-child{flex-basis:100%}
+  .active-filters{flex-basis:100%}
+  .controls>span[style]{display:none}
+  .btn#csv{width:100%}
+  .detail dl{grid-template-columns:1fr}
+  .detail dt{margin-top:6px}
+  .pager{justify-content:center;text-align:center}
+}
 </style>
 </head>
 <body>
-<nav aria-label="Hub" style="background:#0b2545;color:#fff;font:600 14px/1.4 system-ui,sans-serif"><div style="max-width:1200px;margin:0 auto;padding:10px 16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap"><span style="font-weight:700;letter-spacing:.2px">Hayiinle Funding &amp; Tenders Hub</span><a href="index.html" style="color:#fff;text-decoration:none;padding:4px 10px;border-radius:6px;background:rgba(255,255,255,.18)" aria-current="page">Projects &amp; tenders</a><a href="funders.html" style="color:#fff;text-decoration:none;padding:4px 10px;border-radius:6px;opacity:.85">Funders</a></div></nav>
+<nav class="hub" aria-label="Hub"><div class="in"><span class="brand">Hayiinle<small>Funding &amp; Tenders Hub</small></span><a href="index.html" aria-current="page">Projects &amp; tenders</a><a href="funders.html">Funders</a></div></nav>
 
 <header>
   <div class="wrap">
-    <h1><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7.3L12 17.8 5.8 21.5l1.6-7.3L2 9.5l7.1-.6z"/></svg>
-      Somalia Projects &amp; Tenders Tracker</h1>
-    <p>World Bank, AfDB, UN agencies, donors, NGOs and the wider web — duplicates merged into one record, refreshed every 3 hours. <span id="updated"></span></p>
+    <h1>Somalia Projects &amp; Tenders Tracker</h1>
+    <p>Projects and tenders from the World Bank, AfDB, UN agencies (UNGM), Somali Jobs, UK, EU and US tender sites, donors and NGOs. Duplicates are merged into one record, and the list refreshes every 3 hours. <span id="updated"></span></p>
   </div>
 </header>
 
@@ -113,8 +155,9 @@
       <button class="btn" id="csv">Download CSV</button>
     </div>
   </section>
+  <div class="sortbar"><label for="msort">Sort by</label><select id="msort"></select></div>
   <div class="card">
-    <table><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+    <table class="stack"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
     <div class="pager" id="pager"></div>
   </div>
 </main>
@@ -351,6 +394,9 @@ function detailHTML(r) {
 function render() {
   const cols = COLS[state.tab];
   $("#thead").innerHTML = "<tr>" + cols.map(c => `<th data-k="${c.k}" class="${state.sort === c.k ? "sorted" + (state.asc ? " asc" : "") : ""}" ${c.num ? 'style="text-align:right"' : ""}>${c.label}</th>`).join("") + "</tr>";
+  const ms = $("#msort");
+  ms.innerHTML = `<option value="">Default order</option>` + cols.map(c => `<option value="${c.k}|0">${esc(c.label)} ↓ (high to low)</option><option value="${c.k}|1">${esc(c.label)} ↑ (low to high)</option>`).join("");
+  ms.value = state.sort ? `${state.sort}|${state.asc ? 1 : 0}` : "";
   buildHighlighter();
   const rows = filtered();
   renderSummary(rows.length);
@@ -361,7 +407,7 @@ function render() {
   const slice = rows.slice(state.page * PAGE, state.page * PAGE + PAGE);
   const key = (r) => r.id || r.url;
   $("#tbody").innerHTML = slice.length ? slice.map(r =>
-    `<tr class="row" data-id="${esc(key(r))}">` + cols.map(c => `<td class="${c.num ? "num" : ""}">${c.html(r)}</td>`).join("") + "</tr>" +
+    `<tr class="row" data-id="${esc(key(r))}">` + cols.map(c => `<td class="${c.num ? "num" : ""}" data-l="${esc(c.label)}">${c.html(r)}</td>`).join("") + "</tr>" +
     (state.open === key(r) ? detailHTML(r) : "")).join("")
     : `<tr><td colspan="${cols.length}" class="empty">${data.projects.length ? "No results match your filters." : "No data yet. Run the “Scrape & deploy” workflow on the GitHub Actions tab."}</td></tr>`;
   $("#pager").innerHTML = `<span>${rows.length.toLocaleString()} result${rows.length === 1 ? "" : "s"}</span>
@@ -454,6 +500,7 @@ $("#clear").onclick = () => { Object.assign(state, { q: "", dfrom: "", dto: "", 
 $("#f1").onchange = (e) => { state.f1 = e.target.value; state.page = 0; render(); };
 $("#f2").onchange = (e) => { state.f2 = e.target.value; state.page = 0; render(); };
 $("#csv").onclick = downloadCSV;
+$("#msort").onchange = (e) => { const [k, a] = e.target.value.split("|"); state.sort = k || null; state.asc = a === "1"; state.page = 0; render(); };
 $("#thead").onclick = (e) => { const th = e.target.closest("th"); if (!th) return;
   if (state.sort === th.dataset.k) state.asc = !state.asc; else { state.sort = th.dataset.k; state.asc = false; } render(); };
 $("#tbody").onclick = (e) => { if (e.target.closest("a")) return; const tr = e.target.closest("tr.row"); if (!tr) return;
