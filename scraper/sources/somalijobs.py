@@ -116,6 +116,7 @@ class _Site:
         self.token = tok.group(1) if tok else ""
 
     def get(self, url: str, timeout: int | None = None) -> str:
+        url = urllib.parse.quote(url, safe=":/?&=%#,()+;@!$'*~")  # notice links can hold dashes and spaces
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,*/*"})
         with self.opener.open(req, timeout=timeout or self.timeout) as r:
             return r.read().decode("utf-8", "replace")
