@@ -14,6 +14,7 @@ sources.json options:
 """
 from __future__ import annotations
 
+import http.cookiejar
 import json
 import re
 import time
@@ -22,6 +23,7 @@ from html import unescape
 
 from common import USER_AGENT, clean, extract_ids, iso_date, log
 
+PAGE_URL = "https://www.ungm.org/Public/Notice"
 SEARCH_URL = "https://www.ungm.org/Public/Notice/Search"
 NOTICE_URL = "https://www.ungm.org/Public/Notice/{}"
 ROW = re.compile(r'<div role="row"[^>]*data-noticeid="(\d+)"(.*?)(?=<div role="row"|\Z)', re.S)
@@ -35,18 +37,34 @@ TYPES = {
 SOMALIA = re.compile(r"\b(somali|mogadishu|puntland|jubaland|galmudug|hirshabelle|hargeisa|baidoa|kismayo|garowe)", re.I)
 
 
-def _post(payload: dict, retries: int = 3, timeout: int = 60) -> str:
+def _session(timeout: int = 60):
+    """Open the public notice page the way a browser does, keeping its cookie and form token.
+    UNGM's search form sends both with every search; without them the search answers 400."""
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    req = urllib.request.Request(PAGE_URL, headers={"User-Agent": USER_AGENT, "Accept": "text/html,*/*"})
+    with opener.open(req, timeout=timeout) as r:
+        page = r.read().decode("utf-8", "replace")
+    tok = re.search(r'name="__RequestVerificationToken"[^>]*value="([^"]+)"', page)
+    return opener, (tok.group(1) if tok else "")
+
+
+def _post(opener, token: str, payload: dict, retries: int = 3, timeout: int = 60) -> str:
     body = json.dumps(payload).encode("utf-8")
+    headers = {"User-Agent": USER_AGENT, "Content-Type": "application/json", "Accept": "text/html,*/*",
+               "X-Requested-With": "XMLHttpRequest", "Referer": PAGE_URL}
+    if token:  # the page's own search form sends its token under both names
+        headers["__RequestVerificationToken"] = token
+        headers["RequestVerificationToken"] = token
     last = None
     for attempt in range(1, retries + 1):
         try:
-            req = urllib.request.Request(SEARCH_URL, data=body, method="POST", headers={
-                "User-Agent": USER_AGENT, "Content-Type": "application/json", "Accept": "text/html,*/*",
-                "X-Requested-With": "XMLHttpRequest"})
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            req = urllib.request.Request(SEARCH_URL, data=body, method="POST", headers=headers)
+            with opener.open(req, timeout=timeout) as r:
                 return r.read().decode("utf-8", "replace")
         except Exception as e:  # noqa: BLE001 - network errors are retried, then reported
             last = e
+            if getattr(e, "code", None) in (400, 401, 403, 429):
+                break
             time.sleep(2 ** attempt)
     raise RuntimeError(f"UNGM search failed: {last}")
 
@@ -83,8 +101,9 @@ def fetch(cfg: dict) -> dict:
     pages = int(cfg.get("pages", 10))
     keep_multi = cfg.get("include_multi", True)
     notices, seen = [], set()
+    opener, token = _session()
     for page in range(pages):
-        html = _post({
+        html = _post(opener, token, {
             "PageIndex": page, "PageSize": 15, "Title": "", "Description": "", "Reference": "",
             "PublishedFrom": "", "PublishedTo": "", "DeadlineFrom": "", "DeadlineTo": "",
             "Countries": countries, "Agencies": agencies, "UNSPSCs": [], "NoticeTypes": [],
@@ -92,7 +111,7 @@ def fetch(cfg: dict) -> dict:
             "IsActive": True, "NoticeDisplayType": None, "NoticeSearchTotalLabelId": "noticeSearchTotal",
             "TypeOfCompetitions": [],
         })
-        rows = _parse(html)
+        rows = [r for r in _parse(html) if r["id"] not in seen]
         if not rows:
             break
         for r in rows:
