@@ -142,6 +142,37 @@ def item(src: dict, **kw) -> dict:
     return rec
 
 
+
+# Funding categories (a call can have several). Read from the call's title, summary, eligibility and sectors.
+CATEGORIES = [
+    ("Nutrition", r"nutrition|malnutrition|stunting|wasting|micronutrient|infant (?:and young child )?feeding|\biycf\b|\bcmam\b|\bsam\b treatment|food fortification"),
+    ("WASH", r"\bwash\b|water,? sanitation|sanitation|hygiene|clean water|drinking water|safe water|water supply|boreholes?|latrines?|water access|\bwater\b"),
+    ("Protection", r"protection|child rights|children's rights|gender[- ]based violence|\bgbv\b|\bsgbv\b|violence against (?:women|children)|trafficking|refugees?|displaced|\bidps?\b|asylum|migrants?|psychosocial|\bmhpss\b|safeguarding|mine action|landmines?"),
+    ("MEAL", r"(?-i:\bMEAL\b)|monitoring|evaluation|\bm ?& ?e\b|accountability to affected|learning agenda|baseline|endline|impact assessment|data collection|third[- ]party monitoring"),
+    ("Research", r"research|scientific|scientists?|postdoc|ph\.?d|academic|fellowship|study grants?"),
+    ("Health", r"health|medical|disease|hiv|aids|malaria|tuberculosis|\btb\b|vaccin|immunis|immuniz|maternal|reproductive|\bsrhr\b|mental health|cancer|clinical|hospital|pandemic|epidemic"),
+    ("Education", r"education|school|literacy|learning|teachers?|students?|scholarship|bursary|university|training|skills|tvet|vocational|early childhood"),
+    ("Food security & livelihoods", r"food security|livelihoods?|cash transfer|cash assistance|income generation|resilience|social protection|safety nets?|\bfsl\b|hunger"),
+    ("Agriculture", r"agricultur|farm|farmers|crops?|livestock|pastoral|fisher|fisheries|agri-?food|food systems?|seeds?"),
+    ("Climate & environment", r"climate|environment|conservation|biodiversity|forest|wildlife|species|nature-based|renewable|clean energy|energy access|solar|carbon|ocean|marine|pollution|green transition|adaptation"),
+    ("Women & gender", r"women|girls|gender|feminist|female"),
+    ("Youth", r"youth|young people|young leaders|adolescen"),
+    ("Governance, rights & democracy", r"governance|democracy|human rights|civic|civil society|rule of law|justice|accountab|anti-corruption|elections?|media freedom|journalis|freedom of expression|advocacy"),
+    ("Peace & security", r"peace|conflict|stabili[sz]ation|security sector|violent extremism|reconciliation|social cohesion|mediation"),
+    ("Humanitarian & emergency", r"humanitarian|emergency|crisis|disaster|drought|flood|famine|relief|shelter|\bnfi\b|cholera outbreak|response"),
+    ("Economic development & enterprise", r"entrepreneur|start-?ups?|small business|\bsmes?\b|msmes?|enterprise|economic|jobs|employment|private sector|financial inclusion|fintech|investment|accelerator|incubat|market"),
+    ("Technology & innovation", r"technolog|digital|innovation|\bai\b|artificial intelligence|\bict\b|data science|software|civic tech"),
+    ("Arts & culture", r"\barts?\b|culture|cultural|heritage|film|music|museum|creative|storytelling|literature|media production"),
+    ("Disability & inclusion", r"disabilit|inclusion|inclusive|marginali[sz]ed|minorit"),
+]
+_CAT_RE = [(name, re.compile(rf"(?:{pat})", re.I)) for name, pat in CATEGORIES]
+
+
+def categories_of(r: dict) -> list[str]:
+    text = " ".join(str(r.get(k) or "") for k in ("title", "summary", "eligibility", "type"))
+    found = [name for name, rx in _CAT_RE if rx.search(text)]
+    return found[:4] or ["General / any sector"]
+
 # ---------------------------------------------------------------------------- fetchers
 def _rss(src: dict) -> list[dict]:
     from sources.rss import _items  # reuse the tracker's feed reader
@@ -460,6 +491,8 @@ def fetch(cfg: dict) -> dict:
             continue
         uniq[k] = dict(r)
     calls = sorted(uniq.values(), key=lambda r: (r.get("deadline") or "9999", r["title"]))
+    for r in calls:
+        r["categories"] = categories_of(r)
     DATA.mkdir(exist_ok=True)
     (DATA / "calls.json").write_text(json.dumps(calls, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (DATA / "calls_meta.json").write_text(json.dumps({
