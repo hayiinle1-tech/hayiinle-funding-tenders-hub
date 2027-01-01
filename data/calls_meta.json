@@ -1,8 +1,8 @@
 {
- "updated_at": "2027-01-01 16:25 UTC",
- "calls": 62,
+ "updated_at": "2027-01-01 16:30 UTC",
+ "calls": 63,
  "somalia": 1,
- "abroad": 274,
+ "abroad": 157,
  "sources": [
   {
    "source": "UN Partner Portal",
@@ -76,8 +76,8 @@
   },
   {
    "source": "Canada Fund for Local Initiatives",
-   "ok": false,
-   "error": "GET failed https://www.international.gc.ca/world-monde/funding-financement/cfli-fcil/index.aspx: <urlopen error timed out>"
+   "ok": true,
+   "found": 1
   },
   {
    "source": "Grants for NGOs in Nigeria (StartupMapHub)",
