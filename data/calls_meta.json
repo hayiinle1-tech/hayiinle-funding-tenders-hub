@@ -1,5 +1,5 @@
 {
- "updated_at": "2027-01-01 16:14 UTC",
+ "updated_at": "2027-01-01 16:18 UTC",
  "calls": 63,
  "somalia": 1,
  "abroad": 157,
@@ -123,16 +123,6 @@
    "source": "Haberdashers' Small Grants",
    "ok": true,
    "found": 1
-  },
-  {
-   "source": "VocTech Activate",
-   "ok": false,
-   "error": "GET failed https://ufi.co.uk/grant-funding/voctech-activate: HTTP Error 403: Forbidden"
-  },
-  {
-   "source": "Music Creators Growth Fund",
-   "ok": false,
-   "error": "GET failed https://www.artscouncil.org.uk/music-growth-package/who-we-support-music-creators: HTTP Error 403: Forbidden"
   },
   {
    "source": "QEST",
