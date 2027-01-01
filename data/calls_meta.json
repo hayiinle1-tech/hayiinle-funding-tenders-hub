@@ -1,0 +1,92 @@
+{
+ "updated_at": "2027-01-01 15:46 UTC",
+ "calls": 63,
+ "somalia": 1,
+ "sources": [
+  {
+   "source": "UN Partner Portal",
+   "ok": true,
+   "found": 35
+  },
+  {
+   "source": "GOV.UK international development funding",
+   "ok": true,
+   "found": 9
+  },
+  {
+   "source": "EU Funding & Tenders (Africa calls)",
+   "ok": true,
+   "found": 24
+  },
+  {
+   "source": "Grants.gov (Africa)",
+   "ok": true,
+   "found": 15
+  },
+  {
+   "source": "fundsforNGOs",
+   "ok": true,
+   "found": 25
+  },
+  {
+   "source": "Opportunity Desk (Africa)",
+   "ok": true,
+   "found": 9
+  },
+  {
+   "source": "African NGOs",
+   "ok": true,
+   "found": 10
+  },
+  {
+   "source": "NGOs.ke (Kenya)",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "African Women's Development Fund",
+   "ok": true,
+   "found": 0
+  },
+  {
+   "source": "NGO Finder (South Africa)",
+   "ok": true,
+   "found": 12
+  },
+  {
+   "source": "Global Innovation Fund",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "MIT Solve",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "African Union Civic Tech Fund",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "Ashden Awards",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "Canada Fund for Local Initiatives",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "Grants for NGOs in Nigeria (StartupMapHub)",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "NGOs.ke grants for CBOs",
+   "ok": true,
+   "found": 1
+  }
+ ]
+}
