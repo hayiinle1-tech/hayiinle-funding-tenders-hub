@@ -86,10 +86,21 @@ def guess_deadline(text: str) -> str | None:
     found = []
     for m in _DEADLINE.finditer(text or ""):  # e.g. EOI by one date, full proposals by a later one: keep the last
         s = re.sub(r"(\d)(st|nd|rd|th)", r"\1", m.group(1)).replace(",", "")
-        d = iso_date(s) or iso_date(s.replace("-", " "))
+        d = iso_date(s) or iso_date(s.replace("-", " ")) or _short_month(s)
         if d:
             found.append(d)
     return max(found) if found else None
+
+
+def _short_month(s: str) -> str | None:
+    """Dates such as '5 Jan 2027', 'Sept 30 2027' or '30 Sept 2027'."""
+    s = re.sub(r"\bSept\b", "Sep", s.replace("-", " ").strip(), flags=re.I)
+    for fmt in ("%d %b %Y", "%b %d %Y", "%d %B %Y", "%B %d %Y"):
+        try:
+            return datetime.strptime(s, fmt).date().isoformat()
+        except ValueError:
+            pass
+    return None
 
 
 def _gbp_band(slug: str) -> str:
@@ -136,15 +147,26 @@ def _rss(src: dict) -> list[dict]:
     from sources.rss import _items  # reuse the tracker's feed reader
     must = re.compile(src["must"], re.I) if src.get("must") else None
     skip = re.compile(src["skip"], re.I) if src.get("skip") else None
-    out = []
-    for it in _items(http_get(src["url"], timeout=45)):
+    out, items = [], []
+    for n in range(1, src.get("pages", 1) + 1):  # WordPress feeds: ?paged=2, 3... give older posts
+        url = src["url"] if n == 1 else f"{src['url']}{'&' if '?' in src['url'] else '?'}paged={n}"
+        try:
+            items.extend(_items(http_get(url, timeout=45)))
+        except Exception:
+            if n == 1:
+                raise
+            break
+    for it in items:
         title = clean(it.get("title"))
         summary = clean(it.get("description") or it.get("summary") or it.get("content"), 600)
         if must and not must.search(f"{title} {summary}"):
             continue
         if skip and skip.search(title):
             continue
-        out.append(item(src, title=title, summary=summary, url=it.get("link") or it.get("guid") or it.get("id"),
+        funder = src.get("funder", "")
+        if src.get("funder_prefix") and ": " in title:  # "Funder: Call name" titles
+            funder, title = title.split(": ", 1)
+        out.append(item(src, title=title, summary=summary, url=it.get("link") or it.get("guid") or it.get("id"), funder=funder,
                         published=iso_date(it.get("pubdate") or it.get("published") or it.get("updated") or it.get("date")),
                         countries=src.get("countries") or []))
     return out
@@ -208,6 +230,8 @@ def _grantsgov(src: dict) -> list[dict]:
         data = json.loads(http_post("https://api.grants.gov/v1/api/search2", body, "application/json").decode("utf-8"))
         for h in (data.get("data") or {}).get("oppHits", []):
             title = clean(h.get("title"))
+            if src.get("require_africa") and not (countries_in(title) or AFRICA_WORDS.search(title)):
+                continue  # e.g. US embassy grants: keep only those for African countries
             out[str(h.get("id"))] = item(src, title=title, url=f"https://www.grants.gov/search-results-detail/{h.get('id')}",
                                          funder=clean(h.get("agencyName") or h.get("agencyCode")) or "United States",
                                          type="Call for Proposals" if h.get("oppStatus") == "posted" else "Forecast",
@@ -252,6 +276,29 @@ def _ngofinder(src: dict) -> list[dict]:
         out.append(item(src, title=title or funder, funder=funder, url=unescape(link.group(1)) if link else src["url"],
                         deadline=dl.group(1) if dl else None, countries=["ZA"], scope="Named African countries",
                         summary="Rolling / any time" if not dl else ""))
+    return out
+
+
+def _aventis(src: dict) -> list[dict]:
+    """Aventis West open calls list: calls open to organisations registered in African countries."""
+    html = http_get(src.get("url", "https://aventiswest.com/open-calls-africa.html"), timeout=45).decode("utf-8", "replace")
+    name_to_cc = {v.split("|")[0].lower(): k for k, v in AFRICA.items()}
+    name_to_cc.update({"dr congo": "CD", "côte d'ivoire": "CI", "cote d'ivoire": "CI", "congo": "CG"})
+    out = []
+    for li in re.findall(r'<li class="call"(.*?)</li>', html, re.S):
+        a = re.search(r'<h3>\s*<a href="([^"]+)"[^>]*>(.*?)</a>', li, re.S)
+        if not a:
+            continue
+        dd = {clean(k): clean(v) for k, v in re.findall(r"<dt>(.*?)</dt>\s*<dd>(.*?)</dd>", li, re.S)}
+        places = (re.search(r'data-countries="([^"]*)"', li) or [None, ""])[1]
+        cs = sorted({name_to_cc[p.strip().lower()] for p in places.split("|") if p.strip().lower() in name_to_cc})
+        dl = (re.search(r'data-deadline="([\d-]+)"', li) or [None, None])[1]
+        out.append(item(src, title=clean(a.group(2)), url=unescape(a.group(1)),
+                        funder=clean((re.search(r'class="call-funder">(.*?)</p>', li, re.S) or [None, ""])[1]),
+                        type=clean((re.search(r'class="call-type">(.*?)<', li, re.S) or [None, ""])[1]) or "Funding call",
+                        deadline=dl, amount=dd.get("Amount", "")[:120], summary=dd.get("Deadline", "")[:300],
+                        eligibility=dd.get("Who can apply", "")[:400], countries=cs,
+                        scope=None if cs else "Africa-wide"))
     return out
 
 
@@ -335,7 +382,7 @@ def _cagrants(src: dict) -> list[dict]:
     return out
 
 
-FETCHERS = {"findagrant": _findagrant, "cagrants": _cagrants, "rss": _rss, "unpp": _unpp, "govuk": _govuk, "grantsgov": _grantsgov, "eu": _eu,
+FETCHERS = {"aventis": _aventis, "findagrant": _findagrant, "cagrants": _cagrants, "rss": _rss, "unpp": _unpp, "govuk": _govuk, "grantsgov": _grantsgov, "eu": _eu,
             "ngofinder": _ngofinder, "page": _page}
 
 

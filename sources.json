@@ -163,7 +163,8 @@
           "name": "fundsforNGOs",
           "type": "rss",
           "url": "https://www.fundsforngos.org/feed/",
-          "skip": "\\b(job|vacanc|internship|scholarship|recruit)\\w*"
+          "skip": "\\b(job|vacanc|internship|scholarship|recruit)\\w*",
+          "pages": 4
         },
         {
           "name": "Opportunity Desk (Africa)",
@@ -219,6 +220,66 @@
           "name": "NGO Finder (South Africa)",
           "type": "ngofinder",
           "url": "https://ngofinder.co.za/funding/"
+        },
+        {
+          "name": "fundsforNGOs (news site)",
+          "type": "rss",
+          "url": "https://www2.fundsforngos.org/feed/",
+          "pages": 3,
+          "skip": "\\b(job|vacanc|internship|scholarship|masters|phd|recruit|consultan|hiring)\\w*"
+        },
+        {
+          "name": "Opportunity Desk (awards and grants)",
+          "type": "rss",
+          "url": "https://opportunitydesk.org/category/awards-and-grants/feed/",
+          "skip": "\\b(job|vacanc|internship|scholarship|masters|phd|recruit|consultan|hiring)\\w*"
+        },
+        {
+          "name": "Opportunities For Africans",
+          "type": "rss",
+          "url": "https://www.opportunitiesforafricans.com/feed/",
+          "must": "grant|fund|call for proposals|call for applications|request for proposals|award|prize|challenge|accelerator",
+          "skip": "\\b(job|vacanc|internship|scholarship|masters|phd|recruit|consultan|hiring)\\w*",
+          "default_scope": "Africa-wide"
+        },
+        {
+          "name": "Opportunities for Youth",
+          "type": "rss",
+          "url": "https://opportunitiesforyouth.org/feed/",
+          "must": "grant|fund|call for proposals|call for applications|request for proposals|award|prize|challenge|accelerator",
+          "skip": "\\b(job|vacanc|internship|scholarship|masters|phd|recruit|consultan|hiring)\\w*"
+        },
+        {
+          "name": "Hedley Lewis open grants",
+          "type": "rss",
+          "url": "https://hedleylewis.com/funding/feed.xml",
+          "funder_prefix": true
+        },
+        {
+          "name": "Funds for African NGOs",
+          "type": "rss",
+          "url": "https://fundsforafricanngos.substack.com/feed",
+          "default_scope": "Africa-wide"
+        },
+        {
+          "name": "Grants & Proposals",
+          "type": "rss",
+          "url": "https://grantsandproposals.com/grants/feed.xml"
+        },
+        {
+          "name": "Aventis West open calls (Africa)",
+          "type": "aventis",
+          "url": "https://aventiswest.com/open-calls-africa.html"
+        },
+        {
+          "name": "Grants.gov (US embassy grants in Africa)",
+          "type": "grantsgov",
+          "keywords": [
+            "Embassy",
+            "Public Diplomacy",
+            "Ambassador"
+          ],
+          "require_africa": true
         },
         {
           "name": "Global Innovation Fund",
