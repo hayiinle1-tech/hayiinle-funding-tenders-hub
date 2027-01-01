@@ -1,7 +1,8 @@
 {
- "updated_at": "2027-01-01 15:46 UTC",
+ "updated_at": "2027-01-01 16:14 UTC",
  "calls": 63,
  "somalia": 1,
+ "abroad": 157,
  "sources": [
   {
    "source": "UN Partner Portal",
@@ -41,7 +42,7 @@
   {
    "source": "NGOs.ke (Kenya)",
    "ok": true,
-   "found": 1
+   "found": 0
   },
   {
    "source": "African Women's Development Fund",
@@ -87,6 +88,101 @@
    "source": "NGOs.ke grants for CBOs",
    "ok": true,
    "found": 1
+  },
+  {
+   "source": "GOV.UK Find a Grant",
+   "ok": true,
+   "found": 117
+  },
+  {
+   "source": "California Grants Portal",
+   "ok": true,
+   "found": 160
+  },
+  {
+   "source": "Community Wealth Fund",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "UnLtd Awards",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "UK StartUp Awards",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "Innovation & Growth Fund (Wales)",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "Haberdashers' Small Grants",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "VocTech Activate",
+   "ok": false,
+   "error": "GET failed https://ufi.co.uk/grant-funding/voctech-activate: HTTP Error 403: Forbidden"
+  },
+  {
+   "source": "Music Creators Growth Fund",
+   "ok": false,
+   "error": "GET failed https://www.artscouncil.org.uk/music-growth-package/who-we-support-music-creators: HTTP Error 403: Forbidden"
+  },
+  {
+   "source": "QEST",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "Regional EDGE (Scotland)",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "Funding Wales",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "Charity Excellence Funding Finder",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "Zeffy Grant Finder",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "Texas eGrants",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "New York Grant Portal",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "Illinois Opportunity List",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "Canada.ca Funding Programs",
+   "ok": true,
+   "found": 1
+  },
+  {
+   "source": "GrantConnect (Australia)",
+   "ok": false,
+   "error": "GET failed https://www.grants.gov.au/: HTTP Error 403: Forbidden"
   }
  ]
 }
