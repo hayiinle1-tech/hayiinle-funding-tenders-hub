@@ -1,6 +1,6 @@
 {
- "updated_at": "2027-01-01 18:17 UTC",
- "calls": 269,
+ "updated_at": "2027-01-01 18:33 UTC",
+ "calls": 270,
  "somalia": 3,
  "abroad": 157,
  "sources": [
@@ -81,8 +81,8 @@
   },
   {
    "source": "Funds for African NGOs",
-   "ok": true,
-   "found": 20
+   "ok": false,
+   "error": "GET failed https://fundsforafricanngos.substack.com/feed: HTTP Error 403: Forbidden"
   },
   {
    "source": "Grants & Proposals",
@@ -121,8 +121,8 @@
   },
   {
    "source": "Canada Fund for Local Initiatives",
-   "ok": false,
-   "error": "GET failed https://www.international.gc.ca/world-monde/funding-financement/cfli-fcil/index.aspx: <urlopen error timed out>"
+   "ok": true,
+   "found": 1
   },
   {
    "source": "Grants for NGOs in Nigeria (StartupMapHub)",
