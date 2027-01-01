@@ -352,7 +352,9 @@
           "region": "United Kingdom",
           "title": "VocTech Activate",
           "funder": "Ufi VocTech Trust",
-          "eligibility": "UK organisations, vocational learning technology"
+          "eligibility": "UK organisations, vocational learning technology",
+          "enabled": false,
+          "_note": "Jan 2027: the site refused the scraper (HTTP 403). Left off."
         },
         {
           "name": "Music Creators Growth Fund",
@@ -361,7 +363,9 @@
           "region": "United Kingdom",
           "title": "Music Creators Growth Fund",
           "funder": "Arts Council England",
-          "eligibility": "Music creators in England"
+          "eligibility": "Music creators in England",
+          "enabled": false,
+          "_note": "Jan 2027: the site refused the scraper (HTTP 403). Left off."
         },
         {
           "name": "QEST",
@@ -451,7 +455,8 @@
           "region": "Australia",
           "title": "GrantConnect: Australian Government grants",
           "funder": "Australian Government",
-          "eligibility": "Australia"
+          "eligibility": "Australia",
+          "_note": "Jan 1 2027: site showed a planned-shutdown page (403). Left on so it is picked up when the site is back."
         }
       ]
     }
