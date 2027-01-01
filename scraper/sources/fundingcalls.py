@@ -357,6 +357,8 @@ def _keep_old(fresh: list[dict], keep_days: int) -> list[dict]:
             continue  # programme pages are re-read each run; keep the old entry only if the page failed this time
         if r["source"] not in _CONFIGURED:
             continue  # source removed from sources.json
+        if r["source"] not in _FAILED and _TYPES.get(r["source"]) not in ("rss", None):
+            continue  # full listings (portals, APIs) are read whole each run; only short feeds need old items
         if (r.get("deadline") and r["deadline"] >= today) or (not r.get("deadline") and (r.get("published") or "") >= cutoff):
             merged[r["id"]] = r
     rows = list(merged.values())
@@ -366,6 +368,7 @@ def _keep_old(fresh: list[dict], keep_days: int) -> list[dict]:
 
 _FAILED: set[str] = set()
 _CONFIGURED: set[str] = set()
+_TYPES: dict[str, str] = {}
 
 
 def fetch(cfg: dict) -> dict:
@@ -373,6 +376,7 @@ def fetch(cfg: dict) -> dict:
     keep_days = cfg.get("keep_days", 45)
     found, status = [], []
     _CONFIGURED.update(s["name"] for s in cfg.get("sources", []) if s.get("enabled", True) is not False)
+    _TYPES.update({s["name"]: s.get("type") for s in cfg.get("sources", [])})
     for src in cfg.get("sources", []):
         if src.get("enabled", True) is False:
             continue
