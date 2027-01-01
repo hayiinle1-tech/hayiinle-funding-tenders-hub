@@ -154,32 +154,39 @@
         {
           "name": "fundsforNGOs",
           "type": "rss",
-          "url": "https://www.fundsforngos.org/feed/"
+          "url": "https://www.fundsforngos.org/feed/",
+          "skip": "\\b(job|vacanc|internship|scholarship|recruit)\\w*"
         },
         {
           "name": "Opportunity Desk (Africa)",
           "type": "rss",
           "url": "https://opportunitydesk.org/category/africa/feed/",
-          "default_scope": "Africa-wide"
+          "default_scope": "Africa-wide",
+          "skip": "\\b(job|vacanc|internship|scholarship|recruit)\\w*"
         },
         {
           "name": "African NGOs",
           "type": "rss",
           "url": "https://www.africanngos.org/feed/",
           "must": "grant|fund|call for proposals|call for applications|award|prize|challenge|accelerator|fellowship",
-          "default_scope": "Africa-wide"
+          "default_scope": "Africa-wide",
+          "skip": "\\b(job|vacanc|internship|scholarship|recruit)\\w*"
         },
         {
           "name": "YouthHubAfrica",
           "type": "rss",
           "url": "https://opportunities.youthhubafrica.org/feed/",
-          "default_scope": "Africa-wide"
+          "default_scope": "Africa-wide",
+          "enabled": false,
+          "_note": "Jan 2027: the site refused the scraper (HTTP 403). Left off."
         },
         {
           "name": "Youth Opportunities",
           "type": "rss",
           "url": "https://www.youthop.com/feed/",
-          "must": "grant|fund|call for proposals|call for applications|award|prize|challenge|accelerator|fellowship"
+          "must": "grant|fund|call for proposals|call for applications|award|prize|challenge|accelerator|fellowship",
+          "enabled": false,
+          "_note": "Jan 2027: the site offers no feed (404). Left off."
         },
         {
           "name": "NGOs.ke (Kenya)",
@@ -188,15 +195,17 @@
           "must": "grant|fund|call for proposals|call for applications",
           "countries": [
             "KE"
-          ]
+          ],
+          "skip": "\\b(job|vacanc|internship|scholarship|recruit)\\w*"
         },
         {
           "name": "African Women's Development Fund",
           "type": "rss",
           "url": "https://awdf.org/feed/",
-          "must": "call for proposals|grant|funding opportunit|fund",
+          "must": "call for proposals|grant",
           "funder": "African Women's Development Fund",
-          "default_scope": "Africa-wide"
+          "default_scope": "Africa-wide",
+          "skip": "join our team|vacanc|job|recruit|annual report"
         },
         {
           "name": "NGO Finder (South Africa)",
@@ -248,7 +257,9 @@
           ],
           "amount": "up to $75,000",
           "title": "GEF Small Grants Programme, Nigeria (UNDP)",
-          "eligibility": "Community groups and NGOs in Nigeria."
+          "eligibility": "Community groups and NGOs in Nigeria.",
+          "enabled": false,
+          "_note": "Jan 2027: the site refused the scraper (HTTP 403). Left off."
         },
         {
           "name": "Canada Fund for Local Initiatives",

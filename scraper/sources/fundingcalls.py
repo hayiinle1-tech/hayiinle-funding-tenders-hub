@@ -124,11 +124,14 @@ def item(src: dict, **kw) -> dict:
 def _rss(src: dict) -> list[dict]:
     from sources.rss import _items  # reuse the tracker's feed reader
     must = re.compile(src["must"], re.I) if src.get("must") else None
+    skip = re.compile(src["skip"], re.I) if src.get("skip") else None
     out = []
     for it in _items(http_get(src["url"], timeout=45)):
         title = clean(it.get("title"))
         summary = clean(it.get("description") or it.get("summary") or it.get("content"), 600)
         if must and not must.search(f"{title} {summary}"):
+            continue
+        if skip and skip.search(title):
             continue
         out.append(item(src, title=title, summary=summary, url=it.get("link") or it.get("guid") or it.get("id"),
                         published=iso_date(it.get("pubdate") or it.get("published") or it.get("updated") or it.get("date")),
