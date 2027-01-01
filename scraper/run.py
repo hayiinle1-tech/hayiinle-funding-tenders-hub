@@ -98,6 +98,15 @@ def main() -> int:
         else:
             p["status"] = st
     log(f"  {ended} projects past their end date marked Ended")
+    # Keep only live work on the site: Active or Pipeline projects that started in 2020 or later.
+    # A project with no start and no end date can't be shown to be recent, so it is left out too.
+    pf = config.get("projects_filter", {})
+    keep_status = set(pf.get("statuses", ["Active", "Pipeline"]))
+    min_start = pf.get("min_start", "2020-01-01")
+    before = len(projects)
+    projects = [p for p in projects if p["status"] in keep_status
+                and (p.get("start") or (min_start if p.get("end") else "")) >= min_start]
+    log(f"  kept {len(projects)} of {before} projects (status {sorted(keep_status)}, started {min_start} or later)")
     meta = {
         "updated_at": now_iso(),
         "country": config.get("defaults", {}).get("country_code", "SO"),

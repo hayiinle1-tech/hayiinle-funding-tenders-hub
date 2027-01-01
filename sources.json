@@ -4,6 +4,14 @@
     "country_code": "SO",
     "iso3": "SOM"
   },
+  "projects_filter": {
+    "_about": "Projects shown on the site: only these statuses, and only those that started on or after min_start.",
+    "statuses": [
+      "Active",
+      "Pipeline"
+    ],
+    "min_start": "2020-01-01"
+  },
   "sources": {
     "worldbank": {
       "enabled": true,

@@ -354,7 +354,7 @@ function renderStats() {
   const m = data.meta, P = data.projects, N = data.notices;
   const open = N.filter(n => ["open", "soon"].includes(deadlineState(n))).length;
   const tiles = [
-    [P.length.toLocaleString(), `Unique projects${m.raw_records ? ` (from ${m.raw_records.projects.toLocaleString()} records)` : ""}`],
+    [P.length.toLocaleString(), "Active and pipeline projects since 2020"],
     [P.filter(p => p.status === "Active").length.toLocaleString(), "Active projects"],
     ["", "", "stat-filter"],  // filled by renderFilterTotal() on every filter change
     [open.toLocaleString(), "Tenders open now"],
@@ -527,6 +527,8 @@ async function load(name, fallback) {
     const st = p.source_status || p.status; p.source_status = st;
     p.status = (st === "Active" || st === "Pipeline") && p.end && p.end < today ? "Ended" : st;
   }
+  // only live work is shown: a project whose end date passed since the last update drops out here too
+  data.projects = data.projects.filter(p => p.status === "Active" || p.status === "Pipeline");
   loadFromURL(); renderStats(); setupFilters(); render();
 })();
 </script>
