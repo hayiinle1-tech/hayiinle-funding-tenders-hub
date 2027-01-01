@@ -25,6 +25,7 @@ import json
 import re
 from datetime import date, datetime, timedelta, timezone
 from html import unescape
+import urllib.parse
 from pathlib import Path
 
 from common import SOMALI_PLACES, clean, get_json, http_get, http_post, iso_date, log
@@ -296,7 +297,8 @@ def _findagrant(src: dict) -> list[dict]:
             close = rows.get("Closing date", "")
             dl = iso_date(re.sub(r",.*", "", close)) if close else None
             desc = clean((re.search(r'<p class="govuk-body"[^>]*>(.*?)</p>', b, re.S) or [None, ""])[1], 400)
-            out.append(item(src, title=clean(a.group(2)), url=unescape(a.group(1)), funder=rows.get("Funding organisation", ""),
+            link = urllib.parse.urljoin("https://www.find-government-grants.service.gov.uk/", unescape(a.group(1)))
+            out.append(item(src, title=clean(a.group(2)), url=link, funder=rows.get("Funding organisation", ""),
                             deadline=dl, amount=rows.get("How much you can get", ""), summary=desc,
                             eligibility="; ".join(x for x in (f"Who can apply: {rows['Who can apply']}" if rows.get("Who can apply") else "",
                                                               f"Location: {rows['Location']}" if rows.get("Location") else "") if x)))
