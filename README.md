@@ -11,6 +11,8 @@ A free, self-updating website that collects **development projects and tenders i
 | **AfDB procurement RSS** | AfDB project procurement notices, filtered to Somalia | No |
 | **Google News RSS** (3 searches) | News signals across the web: new financing, tenders, contracts, investments | No |
 | **Any RSS/Atom feed you add** | Ministries, NGOs, UN agencies, local news — anything with a feed | No |
+| **USAspending.gov** | Active US government grants and cooperative agreements carried out in Somalia | No |
+| **Funding calls** (`fundingcalls`) | Open grant calls from UN Partner Portal, GOV.UK international development funding, EU Funding & Tenders (Africa), Grants.gov (Africa), fundsforNGOs, Opportunity Desk, African NGOs, NGOs.ke, AWDF, NGO Finder (South Africa) and standing funds such as Global Innovation Fund, MIT Solve, AU Civic Tech Fund and Ashden Awards. Calls naming Somalia appear on the tracker; all Africa-related calls are listed on the funders page (`data/calls.json`) | No |
 | **ReliefWeb** (optional) | Consultancy opportunities in Somalia | Free approved `appname` |
 
 Add or remove sources by editing **`sources.json`** — no code changes needed. For example, to add a feed:

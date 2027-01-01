@@ -118,6 +118,11 @@ details.notes ul{padding-left:1.2em}
 .orig{display:inline-flex;align-items:center;gap:8px;background:var(--brick);color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:3px;min-height:48px}
 .orig.alt{background:transparent;color:var(--ink);border:1px solid var(--ink);font-weight:500}
 @media(max-width:640px){.obtns .orig{flex:1 1 100%;justify-content:center}}
+.cbar{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 10px}
+@media(max-width:760px){.cbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cbar input{grid-column:1/-1}}
+.calls td a{color:var(--ink)}
+.calls .soon{color:var(--brick);font-weight:500}
+.calls .where{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -126,6 +131,7 @@ details.notes ul{padding-left:1.2em}
 <header class="band"><div class="wrap">
   <h1>Funders finder: Africa and Somalia</h1>
   <p class="lede">A searchable register of <b id="total">—</b> donors, foundations, trusts, INGOs and other organisations funding or delivering aid work across Africa's 54 countries, Somalia included. Updated automatically every week; last update <b id="upd">—</b>. Built from IATI and UN OCHA FTS data. Areas of work come from the sectors of each funder's reported projects (IATI, via d-portal).</p>
+  <p class="lede">Looking for money to apply for now? See the <a href="#calls" style="color:var(--brick)">open funding calls</a> below the register.</p>
 </div></header>
 
 <main class="band" style="padding-top:12px"><div class="wrap layout">
@@ -241,6 +247,23 @@ details.notes ul{padding-left:1.2em}
   </section>
 </div></main>
 
+<section class="band" id="calls" aria-labelledby="callsh" style="padding-top:8px"><div class="wrap">
+  <h2 id="callsh" style="font-size:clamp(24px,3vw,34px);margin:0;border-top:3px solid var(--rule);padding-top:16px">Open funding calls</h2>
+  <p class="lede" style="margin-top:8px"><b id="cN">—</b> open grant calls, challenges and standing funds for Africa, Somalia or applicants worldwide, collected from <b id="cS">—</b> grant sites and donor portals (UN Partner Portal, GOV.UK, EU Funding &amp; Tenders, Grants.gov, fundsforNGOs, Opportunity Desk and others). Refreshed with every tracker run; last run <b id="cU">—</b>. Always check eligibility and the deadline on the funder's own page.</p>
+  <div class="cbar">
+    <input type="search" id="cq" placeholder="Search calls, e.g. climate, women, youth" aria-label="Search calls" autocomplete="off">
+    <select id="cw" aria-label="Where"><option value="">Anywhere in Africa or worldwide</option></select>
+    <select id="cs" aria-label="Source"><option value="">All sources</option></select>
+    <select id="cd" aria-label="Deadline"><option value="">Any deadline</option><option value="30">Closing within 30 days</option><option value="60">Closing within 60 days</option><option value="none">No deadline given / rolling</option></select>
+  </div>
+  <div class="count" id="cc" aria-live="polite" style="margin-bottom:8px"></div>
+  <div class="scroll"><table class="stack calls">
+    <thead><tr><th>Call</th><th>Funder</th><th>Where</th><th>Deadline</th><th>Found on</th></tr></thead>
+    <tbody id="ctb"><tr><td colspan="5" class="empty">Loading open calls…</td></tr></tbody>
+  </table></div>
+  <button class="more" id="cmore" type="button" hidden>Show 50 more</button>
+</div></section>
+
 <footer class="band"><div class="wrap">
   <details class="notes"><summary>About this data and its known gaps</summary>
     <ul>
@@ -248,6 +271,7 @@ details.notes ul{padding-left:1.2em}
       <li>Not every organisation is a grant-maker. IATI also lists implementers that report their own projects, such as consultancy firms (most of "Private Sector") and some local councils. Use "True funders" for donors only.</li>
       <li>Some base countries come from registry entries and can be wrong (for example UNDP shows Nigeria). "Unknown / international" is mostly UN bodies, pooled funds and contractors.</li>
       <li>Duplicate names are merged: acronym and full-name forms, registry codes, and "Name, Government of" forms. National offices of one network (Oxfam, Save the Children, UNICEF committees and others) are grouped into one entry. The US government and USAID stay separate, because they report separately.</li><li>Areas of work show where at least 5% of a funder's reported projects sit. Funders known only from FTS have no areas yet.</li>
+      <li>Open funding calls come from UN Partner Portal, GOV.UK international development funding, EU Funding &amp; Tenders, Grants.gov, fundsforNGOs, Opportunity Desk, African NGOs, NGOs.ke, NGO Finder (South Africa), AWDF and a few standing funds (Global Innovation Fund, MIT Solve, AU Civic Tech Fund, Ashden Awards, Canada Fund for Local Initiatives). Countries are read from each call's text, so a call can be open to more places than shown. Calls that name Somalia also appear on the projects &amp; tenders tracker.</li>
       <li>"Works in Somalia" means the organisation reports IATI projects in Somalia or gave humanitarian funding there.</li>
     </ul>
   </details>
@@ -408,6 +432,66 @@ load();
 fetch("data/funders_meta.json").then(r=>r.json()).then(m=>{$("upd").textContent=m.updated}).catch(()=>{});
 fetch("data/funders.json").then(r=>r.json()).then(d=>{DATA=d;$("total").textContent=fmt(d.length);build();go()})
   .catch(()=>{$("tb").innerHTML='<tr><td colspan="7" class="empty">The register could not load. Please refresh the page.</td></tr>'});
+}
+</script>
+
+<script>
+{
+const NAMES={SO:"Somalia",AO:"Angola",BF:"Burkina Faso",BI:"Burundi",BJ:"Benin",BW:"Botswana",CD:"DR Congo",CF:"Central African Republic",CG:"Congo",CI:"Côte d'Ivoire",CM:"Cameroon",CV:"Cabo Verde",DJ:"Djibouti",DZ:"Algeria",EG:"Egypt",ER:"Eritrea",ET:"Ethiopia",GA:"Gabon",GH:"Ghana",GM:"Gambia",GN:"Guinea",GQ:"Equatorial Guinea",GW:"Guinea-Bissau",KE:"Kenya",KM:"Comoros",LR:"Liberia",LS:"Lesotho",LY:"Libya",MA:"Morocco",MG:"Madagascar",ML:"Mali",MR:"Mauritania",MU:"Mauritius",MW:"Malawi",MZ:"Mozambique",NA:"Namibia",NE:"Niger",NG:"Nigeria",RW:"Rwanda",SC:"Seychelles",SD:"Sudan",SL:"Sierra Leone",SN:"Senegal",SS:"South Sudan",ST:"São Tomé and Príncipe",SZ:"Eswatini",TD:"Chad",TG:"Togo",TN:"Tunisia",TZ:"Tanzania",UG:"Uganda",ZA:"South Africa",ZM:"Zambia",ZW:"Zimbabwe"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"";
+const day=s=>s?new Date(s+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}):"";
+const today=new Date().toISOString().slice(0,10);
+let C=[],shown=50;
+function where(r){
+  if(r.countries&&r.countries.length)return r.countries.length>4?`${r.countries.length} African countries`+(r.countries.includes("SO")?", Somalia included":""):r.countries.map(c=>NAMES[c]||c).join(", ");
+  return {"Africa-wide":"Africa-wide","Open worldwide":"Open worldwide","Check eligibility":"See eligibility"}[r.scope]||r.scope||"";
+}
+function rows(){
+  const q=$("cq").value.trim().toLowerCase(),w=$("cw").value,src=$("cs").value,d=$("cd").value;
+  const lim=/^\d+$/.test(d)?new Date(Date.now()+d*864e5).toISOString().slice(0,10):"";
+  return C.filter(r=>{
+    if(q&&!(r.title+" "+(r.summary||"")+" "+(r.funder||"")+" "+(r.eligibility||"")).toLowerCase().includes(q))return false;
+    if(w==="AFR"&&r.scope!=="Africa-wide")return false;
+    if(w==="WW"&&r.scope!=="Open worldwide")return false;
+    if(w.length===2&&!(r.countries||[]).includes(w))return false;
+    if(src&&r.source!==src&&!(r.also_on||[]).includes(src))return false;
+    if(d==="none"&&r.deadline)return false;
+    if(lim&&!(r.deadline&&r.deadline<=lim))return false;
+    return true;
+  });
+}
+function paint(reset=true){
+  if(reset)shown=50;
+  const R=rows();
+  $("cc").innerHTML=`<b>${R.length.toLocaleString("en-US")}</b> of ${C.length.toLocaleString("en-US")} open calls`;
+  const soon=new Date(Date.now()+14*864e5).toISOString().slice(0,10);
+  $("ctb").innerHTML=R.length?R.slice(0,shown).map(r=>{
+    const u=safeUrl(r.url);
+    const t=u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(r.title)} ↗</a>`:esc(r.title);
+    const sub=[r.type,r.amount].filter(Boolean).join(" · ");
+    const dl=r.deadline?`<span class="${r.deadline<=soon?"soon":""}">${day(r.deadline)}</span>`:`<span class="type">${r.type&&r.type.startsWith("Programme")?"Rolling / see page":"Not given"}</span>`;
+    const on=[r.source,...(r.also_on||[])].join(", ");
+    return `<tr class="row"><td data-l="Call">${t}${sub?`<div class="type">${esc(sub)}</div>`:""}</td><td data-l="Funder">${esc(r.funder||"")}</td><td data-l="Where" class="where">${esc(where(r))}</td><td data-l="Deadline">${dl}</td><td data-l="Found on" class="type">${esc(on)}</td></tr>`;
+  }).join(""):`<tr><td colspan="5" class="empty">No open calls match. Try another search or source.</td></tr>`;
+  $("cmore").hidden=R.length<=shown;
+  $("cmore").textContent=`Show ${Math.min(50,R.length-shown)} more`;
+}
+$("cmore").onclick=()=>{shown+=50;paint(false)};
+for(const id of ["cq","cw","cs","cd"])$(id).addEventListener(id==="cq"?"input":"change",()=>paint());
+fetch("data/calls_meta.json?v="+Date.now()).then(r=>r.json()).then(m=>{$("cU").textContent=m.updated_at;$("cS").textContent=(m.sources||[]).filter(s=>s.ok).length}).catch(()=>{});
+fetch("data/calls.json?v="+Date.now()).then(r=>r.json()).then(d=>{
+  C=d.filter(r=>!r.deadline||r.deadline>=today);
+  $("cN").textContent=C.length.toLocaleString("en-US");
+  const cc={};C.forEach(r=>(r.countries||[]).forEach(c=>cc[c]=(cc[c]||0)+1));
+  $("cw").innerHTML='<option value="">Anywhere in Africa or worldwide</option>'+(cc.SO?`<option value="SO">Somalia (${cc.SO})</option>`:"")+
+    '<option value="AFR">Africa-wide calls</option><option value="WW">Open worldwide</option>'+
+    Object.keys(cc).filter(c=>c!=="SO").sort((a,b)=>(NAMES[a]||a).localeCompare(NAMES[b]||b)).map(c=>`<option value="${c}">${esc(NAMES[c]||c)} (${cc[c]})</option>`).join("");
+  const sc={};C.forEach(r=>[r.source,...(r.also_on||[])].forEach(s=>sc[s]=(sc[s]||0)+1));
+  $("cs").innerHTML='<option value="">All sources</option>'+Object.keys(sc).sort().map(s=>`<option value="${esc(s)}">${esc(s)} (${sc[s]})</option>`).join("");
+  paint();
+}).catch(()=>{$("ctb").innerHTML='<tr><td colspan="5" class="empty">Open calls will appear here after the next update.</td></tr>'});
 }
 </script>
 </body>
