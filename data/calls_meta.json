@@ -1,7 +1,7 @@
 {
- "updated_at": "2027-01-01 17:23 UTC",
- "calls": 63,
- "somalia": 1,
+ "updated_at": "2027-01-01 18:17 UTC",
+ "calls": 269,
+ "somalia": 3,
  "abroad": 157,
  "sources": [
   {
@@ -27,7 +27,7 @@
   {
    "source": "fundsforNGOs",
    "ok": true,
-   "found": 25
+   "found": 99
   },
   {
    "source": "Opportunity Desk (Africa)",
@@ -55,6 +55,51 @@
    "found": 12
   },
   {
+   "source": "fundsforNGOs (news site)",
+   "ok": true,
+   "found": 75
+  },
+  {
+   "source": "Opportunity Desk (awards and grants)",
+   "ok": true,
+   "found": 10
+  },
+  {
+   "source": "Opportunities For Africans",
+   "ok": true,
+   "found": 4
+  },
+  {
+   "source": "Opportunities for Youth",
+   "ok": true,
+   "found": 4
+  },
+  {
+   "source": "Hedley Lewis open grants",
+   "ok": true,
+   "found": 375
+  },
+  {
+   "source": "Funds for African NGOs",
+   "ok": true,
+   "found": 20
+  },
+  {
+   "source": "Grants & Proposals",
+   "ok": true,
+   "found": 50
+  },
+  {
+   "source": "Aventis West open calls (Africa)",
+   "ok": true,
+   "found": 44
+  },
+  {
+   "source": "Grants.gov (US embassy grants in Africa)",
+   "ok": true,
+   "found": 6
+  },
+  {
    "source": "Global Innovation Fund",
    "ok": true,
    "found": 1
@@ -76,8 +121,8 @@
   },
   {
    "source": "Canada Fund for Local Initiatives",
-   "ok": true,
-   "found": 1
+   "ok": false,
+   "error": "GET failed https://www.international.gc.ca/world-monde/funding-financement/cfli-fcil/index.aspx: <urlopen error timed out>"
   },
   {
    "source": "Grants for NGOs in Nigeria (StartupMapHub)",
