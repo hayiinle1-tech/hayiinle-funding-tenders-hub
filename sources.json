@@ -287,6 +287,171 @@
             "KE"
           ],
           "title": "Grants for community-based organisations in Kenya"
+        },
+        {
+          "name": "GOV.UK Find a Grant",
+          "type": "findagrant",
+          "region": "United Kingdom",
+          "funder": "UK government"
+        },
+        {
+          "name": "California Grants Portal",
+          "type": "cagrants",
+          "region": "United States",
+          "eligibility": "California, USA"
+        },
+        {
+          "name": "Community Wealth Fund",
+          "type": "page",
+          "url": "https://www.tnlcommunityfund.org.uk/funding/funding-programmes/community-wealth-fund",
+          "region": "United Kingdom",
+          "title": "Community Wealth Fund",
+          "funder": "The National Lottery Community Fund",
+          "eligibility": "Communities in England"
+        },
+        {
+          "name": "UnLtd Awards",
+          "type": "page",
+          "url": "https://unltd.org.uk/awards",
+          "region": "United Kingdom",
+          "title": "UnLtd Awards for social entrepreneurs",
+          "funder": "UnLtd",
+          "eligibility": "Social entrepreneurs in the UK"
+        },
+        {
+          "name": "UK StartUp Awards",
+          "type": "page",
+          "url": "https://startupawards.uk",
+          "region": "United Kingdom",
+          "title": "UK StartUp Awards",
+          "funder": "",
+          "eligibility": "UK start-ups"
+        },
+        {
+          "name": "Innovation & Growth Fund (Wales)",
+          "type": "page",
+          "url": "https://businesswales.gov.wales/news-and-blog/innovation-and-growth-fund",
+          "region": "United Kingdom",
+          "title": "Innovation & Growth Fund",
+          "funder": "Business Wales",
+          "eligibility": "Businesses in Wales"
+        },
+        {
+          "name": "Haberdashers' Small Grants",
+          "type": "page",
+          "url": "https://haberdashers.co.uk/article/grant-applications",
+          "region": "United Kingdom",
+          "title": "Haberdashers' Company small grants",
+          "funder": "The Haberdashers' Company",
+          "eligibility": "UK charities"
+        },
+        {
+          "name": "VocTech Activate",
+          "type": "page",
+          "url": "https://ufi.co.uk/grant-funding/voctech-activate",
+          "region": "United Kingdom",
+          "title": "VocTech Activate",
+          "funder": "Ufi VocTech Trust",
+          "eligibility": "UK organisations, vocational learning technology"
+        },
+        {
+          "name": "Music Creators Growth Fund",
+          "type": "page",
+          "url": "https://www.artscouncil.org.uk/music-growth-package/who-we-support-music-creators",
+          "region": "United Kingdom",
+          "title": "Music Creators Growth Fund",
+          "funder": "Arts Council England",
+          "eligibility": "Music creators in England"
+        },
+        {
+          "name": "QEST",
+          "type": "page",
+          "url": "https://www.qest.org.uk/apply",
+          "region": "United Kingdom",
+          "title": "QEST scholarships and grants for craftspeople",
+          "funder": "Queen Elizabeth Scholarship Trust",
+          "eligibility": "Craftspeople in the UK"
+        },
+        {
+          "name": "Regional EDGE (Scotland)",
+          "type": "page",
+          "url": "https://www.scottishedge.com/regional",
+          "region": "United Kingdom",
+          "title": "Regional EDGE",
+          "funder": "Scottish EDGE",
+          "eligibility": "Early-stage businesses in Scotland"
+        },
+        {
+          "name": "Funding Wales",
+          "type": "page",
+          "url": "https://funding.cymru/",
+          "region": "United Kingdom",
+          "title": "Funding Wales search (funding.cymru)",
+          "funder": "",
+          "eligibility": "Organisations in Wales"
+        },
+        {
+          "name": "Charity Excellence Funding Finder",
+          "type": "page",
+          "url": "https://www.charityexcellence.co.uk/funding-finder/",
+          "region": "United Kingdom",
+          "title": "Charity Excellence Funding Finder (400+ funding lists)",
+          "funder": "Charity Excellence",
+          "eligibility": "UK charities; free account needed for the full finder"
+        },
+        {
+          "name": "Zeffy Grant Finder",
+          "type": "page",
+          "url": "https://www.zeffy.com/grant-finder",
+          "region": "United States",
+          "title": "Zeffy Grant Finder",
+          "funder": "Zeffy",
+          "eligibility": "US-registered nonprofits"
+        },
+        {
+          "name": "Texas eGrants",
+          "type": "page",
+          "url": "https://egrants.gov.texas.gov/",
+          "region": "United States",
+          "title": "Texas eGrants",
+          "funder": "State of Texas",
+          "eligibility": "Texas, USA"
+        },
+        {
+          "name": "New York Grant Portal",
+          "type": "page",
+          "url": "https://grantsmanagement.ny.gov/",
+          "region": "United States",
+          "title": "New York State Grants Management",
+          "funder": "State of New York",
+          "eligibility": "New York, USA"
+        },
+        {
+          "name": "Illinois Opportunity List",
+          "type": "page",
+          "url": "https://omb.illinois.gov/public/gata/csfa/",
+          "region": "United States",
+          "title": "Illinois grant opportunities (CSFA)",
+          "funder": "State of Illinois",
+          "eligibility": "Illinois, USA"
+        },
+        {
+          "name": "Canada.ca Funding Programs",
+          "type": "page",
+          "url": "https://www.canada.ca/en/employment-social-development/services/funding/programs.html",
+          "region": "Canada",
+          "title": "Employment and Social Development Canada funding programs",
+          "funder": "Government of Canada",
+          "eligibility": "Organisations in Canada"
+        },
+        {
+          "name": "GrantConnect (Australia)",
+          "type": "page",
+          "url": "https://www.grants.gov.au/",
+          "region": "Australia",
+          "title": "GrantConnect: Australian Government grants",
+          "funder": "Australian Government",
+          "eligibility": "Australia"
         }
       ]
     }

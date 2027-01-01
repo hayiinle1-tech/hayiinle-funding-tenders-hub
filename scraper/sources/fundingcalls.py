@@ -108,6 +108,16 @@ def guess_amount(text: str) -> str:
 
 def item(src: dict, **kw) -> dict:
     text = " ".join(str(kw.get(k) or "") for k in ("title", "summary", "eligibility"))
+    if src.get("region"):  # a home-country fund (UK, US, Canada, Australia): no Africa tagging
+        rec = {"id": kw.get("url") or kw.get("title"), "title": "", "url": "", "source": src["name"],
+               "funder": src.get("funder", ""), "type": src.get("call_type", "Funding call"), "published": None,
+               "deadline": None, "amount": "", "summary": "", "eligibility": src.get("eligibility", "")}
+        kw.pop("countries", None); kw.pop("scope", None)
+        rec.update({k: v for k, v in kw.items() if v not in (None, "")})
+        rec["deadline"] = rec["deadline"] or guess_deadline(rec["summary"])
+        rec["amount"] = rec["amount"] or guess_amount(f"{rec['title']} {rec['summary']}")
+        rec["region"], rec["countries"], rec["scope"] = src["region"], [], "Home-country fund"
+        return rec
     cs = sorted(set(kw.pop("countries", None) or []) | set(countries_in(text)))
     rec = {"id": kw.get("url") or kw.get("title"), "title": "", "url": "", "source": src["name"],
            "funder": src.get("funder", ""), "type": src.get("call_type", "Funding call"), "published": None,
@@ -269,7 +279,61 @@ def _page(src: dict) -> list[dict]:
                  scope=src.get("scope") or None, status=status)]
 
 
-FETCHERS = {"rss": _rss, "unpp": _unpp, "govuk": _govuk, "grantsgov": _grantsgov, "eu": _eu,
+def _findagrant(src: dict) -> list[dict]:
+    """GOV.UK Find a grant (UK government grants for UK applicants): every results page."""
+    out, page = [], 1
+    while page <= src.get("max_pages", 30):
+        html = http_get("https://www.find-government-grants.service.gov.uk/grants",
+                        {"skip": (page - 1) * 10, "limit": 10, "page": page}, timeout=45).decode("utf-8", "replace")
+        blocks = re.findall(r"<li id=.*?</dl>", html, re.S)
+        if not blocks:
+            break
+        for b in blocks:
+            a = re.search(r'data-cy="cyGrantNameAndLink" href="([^"]+)"[^>]*>(.*?)</a>', b, re.S)
+            if not a:
+                continue
+            rows = {clean(k): clean(v) for k, v in re.findall(r"<dt[^>]*>(.*?)</dt>\s*<dd[^>]*>(.*?)</dd>", b, re.S)}
+            close = rows.get("Closing date", "")
+            dl = iso_date(re.sub(r",.*", "", close)) if close else None
+            desc = clean((re.search(r'<p class="govuk-body"[^>]*>(.*?)</p>', b, re.S) or [None, ""])[1], 400)
+            out.append(item(src, title=clean(a.group(2)), url=unescape(a.group(1)), funder=rows.get("Funding organisation", ""),
+                            deadline=dl, amount=rows.get("How much you can get", ""), summary=desc,
+                            eligibility="; ".join(x for x in (f"Who can apply: {rows['Who can apply']}" if rows.get("Who can apply") else "",
+                                                              f"Location: {rows['Location']}" if rows.get("Location") else "") if x)))
+        page += 1
+    return out
+
+
+def _cagrants(src: dict) -> list[dict]:
+    """California Grants Portal open data (State Library, updated daily): active and forecasted grants."""
+    import csv
+    import io
+    url = src.get("csv", "https://data.ca.gov/dataset/e1b1c799-cdd4-4219-af6d-93b79747fffb/resource/"
+                         "111c8c88-21f6-453c-ae2c-b4785a0624f5/download/california-grants-portal-data.csv")
+    text = http_get(url, timeout=120).decode("utf-8-sig", "replace")
+    out = []
+
+    def pick(row, *names):
+        for n in names:
+            for k, v in row.items():
+                if k and k.strip().lower() == n.lower() and v:
+                    return v.strip()
+        return ""
+    for row in csv.DictReader(io.StringIO(text)):
+        status = pick(row, "Status").lower()
+        if status and status not in ("active", "forecasted"):
+            continue
+        dl = pick(row, "ApplicationDeadline", "Application Deadline")
+        out.append(item(src, title=clean(pick(row, "Title")), url=pick(row, "GrantURL", "Grant URL", "LinkToAgencyWebsite") or pick(row, "AgencyURL"),
+                        funder=clean(pick(row, "AgencyDept", "Agency")), deadline=iso_date(dl[:10]) if dl and dl[:1].isdigit() else iso_date(dl),
+                        amount=clean(pick(row, "EstAvailFunds", "EstAmounts")), published=iso_date(pick(row, "OpenDate")[:10]),
+                        summary=clean(pick(row, "Purpose", "Description"), 300),
+                        eligibility=clean("Who can apply: " + pick(row, "ApplicantType"), 200) if pick(row, "ApplicantType") else "",
+                        type="Forecast" if status == "forecasted" else "Funding call"))
+    return out
+
+
+FETCHERS = {"findagrant": _findagrant, "cagrants": _cagrants, "rss": _rss, "unpp": _unpp, "govuk": _govuk, "grantsgov": _grantsgov, "eu": _eu,
             "ngofinder": _ngofinder, "page": _page}
 
 
@@ -325,6 +389,13 @@ def fetch(cfg: dict) -> dict:
     open_rows = [r for r in rows if (r.get("deadline") and r["deadline"] >= today)
                  or (not r.get("deadline") and (r.get("type", "").startswith("Programme") or (r.get("published") or "") >= cutoff))]
 
+    # home-country funds (UK, US, Canada, Australia) get their own list on the funders page
+    abroad = sorted((r for r in open_rows if r.get("region")), key=lambda r: (r["region"], r.get("deadline") or "9999", r["title"]))
+    DATA.mkdir(exist_ok=True)
+    (DATA / "calls_abroad.json").write_text(json.dumps(abroad, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    log(f"  home-country funds (UK, US, Canada, Australia): {len(abroad)} written to data/calls_abroad.json")
+    open_rows = [r for r in open_rows if not r.get("region")]
+
     # funders finder: anything tied to Africa, Somalia or open worldwide
     relevant = [r for r in open_rows if r.get("scope") in ("Somalia", "Named African countries", "Africa-wide",
                                                           "Open worldwide", "Check eligibility")]
@@ -340,7 +411,8 @@ def fetch(cfg: dict) -> dict:
     (DATA / "calls.json").write_text(json.dumps(calls, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (DATA / "calls_meta.json").write_text(json.dumps({
         "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "calls": len(calls),
-        "somalia": sum(1 for r in calls if r["scope"] == "Somalia"), "sources": status}, ensure_ascii=False, indent=1),
+        "somalia": sum(1 for r in calls if r["scope"] == "Somalia"), "abroad": len(abroad),
+        "sources": status}, ensure_ascii=False, indent=1),
         encoding="utf-8")
     log(f"  funding calls: {len(found)} found, {len(calls)} open and relevant to Africa written to data/calls.json")
 

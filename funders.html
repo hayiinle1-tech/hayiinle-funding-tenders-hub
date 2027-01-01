@@ -131,7 +131,7 @@ details.notes ul{padding-left:1.2em}
 <header class="band"><div class="wrap">
   <h1>Funders finder: Africa and Somalia</h1>
   <p class="lede">A searchable register of <b id="total">—</b> donors, foundations, trusts, INGOs and other organisations funding or delivering aid work across Africa's 54 countries, Somalia included. Updated automatically every week; last update <b id="upd">—</b>. Built from IATI and UN OCHA FTS data. Areas of work come from the sectors of each funder's reported projects (IATI, via d-portal).</p>
-  <p class="lede">Looking for money to apply for now? See the <a href="#calls" style="color:var(--brick)">open funding calls</a> below the register.</p>
+  <p class="lede">Looking for money to apply for now? See the <a href="#calls" style="color:var(--brick)">open funding calls</a> below the register, and <a href="#abroad" style="color:var(--brick)">funds in the UK, US, Canada and Australia</a>.</p>
 </div></header>
 
 <main class="band" style="padding-top:12px"><div class="wrap layout">
@@ -264,6 +264,24 @@ details.notes ul{padding-left:1.2em}
   <button class="more" id="cmore" type="button" hidden>Show 50 more</button>
 </div></section>
 
+
+<section class="band" id="abroad" aria-labelledby="abroadh" style="padding-top:8px"><div class="wrap">
+  <h2 id="abroadh" style="font-size:clamp(24px,3vw,34px);margin:0;border-top:3px solid var(--rule);padding-top:16px">Funds in the UK, US, Canada and Australia</h2>
+  <p class="lede" style="margin-top:8px"><b id="aN">—</b> grants and funds that only take applicants based in those countries, for example diaspora groups registered there. From GOV.UK Find a Grant, the California Grants Portal and <b id="aS">—</b> other funder and portal pages. Always check who can apply on the funder's own page.</p>
+  <div class="cbar">
+    <input type="search" id="aq" placeholder="Search, e.g. community, youth, charity" aria-label="Search home-country funds" autocomplete="off">
+    <select id="aw" aria-label="Country"><option value="">All four countries</option></select>
+    <select id="as" aria-label="Source"><option value="">All sources</option></select>
+    <select id="ad" aria-label="Deadline"><option value="">Any deadline</option><option value="30">Closing within 30 days</option><option value="60">Closing within 60 days</option><option value="none">No deadline given / rolling</option></select>
+  </div>
+  <div class="count" id="ac" aria-live="polite" style="margin-bottom:8px"></div>
+  <div class="scroll"><table class="stack calls">
+    <thead><tr><th>Fund</th><th>Funder</th><th>Who can apply</th><th>Deadline</th><th>Found on</th></tr></thead>
+    <tbody id="atb"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+  </table></div>
+  <button class="more" id="amore" type="button" hidden>Show 50 more</button>
+  <p class="lede" style="font-size:14px">Look-up tools for checking a funder's past grants (not scraped, search them yourself): <a href="https://grantnav.threesixtygiving.org/" target="_blank" rel="noopener noreferrer">360Giving GrantNav</a> (UK), <a href="https://grantmakers.io/" target="_blank" rel="noopener noreferrer">Grantmakers.io</a>, <a href="https://projects.propublica.org/nonprofits/" target="_blank" rel="noopener noreferrer">ProPublica Nonprofit Explorer</a>, <a href="https://apps.irs.gov/app/eos/" target="_blank" rel="noopener noreferrer">IRS Tax Exempt Organization Search</a>, <a href="https://sam.gov/assistance-listings" target="_blank" rel="noopener noreferrer">SAM.gov Assistance Listings</a> and <a href="https://www.usaspending.gov/search" target="_blank" rel="noopener noreferrer">USAspending.gov</a> (US).</p>
+</div></section>
 <footer class="band"><div class="wrap">
   <details class="notes"><summary>About this data and its known gaps</summary>
     <ul>
@@ -492,6 +510,52 @@ fetch("data/calls.json?v="+Date.now()).then(r=>r.json()).then(d=>{
   $("cs").innerHTML='<option value="">All sources</option>'+Object.keys(sc).sort().map(s=>`<option value="${esc(s)}">${esc(s)} (${sc[s]})</option>`).join("");
   paint();
 }).catch(()=>{$("ctb").innerHTML='<tr><td colspan="5" class="empty">Open calls will appear here after the next update.</td></tr>'});
+}
+</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"";
+const day=s=>s?new Date(s+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}):"";
+const today=new Date().toISOString().slice(0,10);
+let A=[],shown=50;
+function rows(){
+  const q=$("aq").value.trim().toLowerCase(),w=$("aw").value,src=$("as").value,d=$("ad").value;
+  const lim=/^\d+$/.test(d)?new Date(Date.now()+d*864e5).toISOString().slice(0,10):"";
+  return A.filter(r=>{
+    if(q&&!(r.title+" "+(r.summary||"")+" "+(r.funder||"")+" "+(r.eligibility||"")).toLowerCase().includes(q))return false;
+    if(w&&r.region!==w)return false;
+    if(src&&r.source!==src)return false;
+    if(d==="none"&&r.deadline)return false;
+    if(lim&&!(r.deadline&&r.deadline<=lim))return false;
+    return true;
+  });
+}
+function paint(reset=true){
+  if(reset)shown=50;
+  const R=rows(),soon=new Date(Date.now()+14*864e5).toISOString().slice(0,10);
+  $("ac").innerHTML=`<b>${R.length.toLocaleString("en-US")}</b> of ${A.length.toLocaleString("en-US")} funds`;
+  $("atb").innerHTML=R.length?R.slice(0,shown).map(r=>{
+    const u=safeUrl(r.url),t=u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(r.title)} ↗</a>`:esc(r.title);
+    const sub=[r.region,r.amount].filter(Boolean).join(" · ");
+    const dl=r.deadline?`<span class="${r.deadline<=soon?"soon":""}">${day(r.deadline)}</span>`:`<span class="type">${r.type&&r.type.startsWith("Programme")?"Rolling / see page":"Not given"}</span>`;
+    return `<tr class="row"><td data-l="Fund">${t}${sub?`<div class="type">${esc(sub)}</div>`:""}</td><td data-l="Funder">${esc(r.funder||"")}</td><td data-l="Who can apply" class="where">${esc((r.eligibility||"").replace(/^Who can apply: /,""))}</td><td data-l="Deadline">${dl}</td><td data-l="Found on" class="type">${esc(r.source)}</td></tr>`;
+  }).join(""):`<tr><td colspan="5" class="empty">No funds match. Try another search or country.</td></tr>`;
+  $("amore").hidden=R.length<=shown;$("amore").textContent=`Show ${Math.min(50,R.length-shown)} more`;
+}
+$("amore").onclick=()=>{shown+=50;paint(false)};
+for(const id of ["aq","aw","as","ad"])$(id).addEventListener(id==="aq"?"input":"change",()=>paint());
+fetch("data/calls_abroad.json?v="+Date.now()).then(r=>r.json()).then(d=>{
+  A=d.filter(r=>!r.deadline||r.deadline>=today);
+  $("aN").textContent=A.length.toLocaleString("en-US");
+  const rc={},sc={};A.forEach(r=>{rc[r.region]=(rc[r.region]||0)+1;sc[r.source]=(sc[r.source]||0)+1});
+  $("aS").textContent=Math.max(0,Object.keys(sc).length-2);
+  $("aw").innerHTML='<option value="">All four countries</option>'+Object.keys(rc).sort().map(k=>`<option value="${esc(k)}">${esc(k)} (${rc[k]})</option>`).join("");
+  $("as").innerHTML='<option value="">All sources</option>'+Object.keys(sc).sort().map(k=>`<option value="${esc(k)}">${esc(k)} (${sc[k]})</option>`).join("");
+  paint();
+}).catch(()=>{$("atb").innerHTML='<tr><td colspan="5" class="empty">This list will appear after the next update.</td></tr>'});
 }
 </script>
 </body>
