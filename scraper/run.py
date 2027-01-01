@@ -19,12 +19,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from common import log, now_iso, today  # noqa: E402
 from merge import link, merge_news, merge_notices, merge_projects  # noqa: E402
-from sources import eutenders, findatender, grantsgov, iati, reliefweb, rss, somalijobs, ungm, worldbank  # noqa: E402
+from sources import (eutenders, findatender, fundingcalls, grantsgov, iati, reliefweb, rss, somalijobs,  # noqa: E402
+                     ungm, usaspending, worldbank)
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 SOURCES = {"worldbank": worldbank, "ungm": ungm, "somalijobs": somalijobs, "findatender": findatender,
-           "eutenders": eutenders, "grantsgov": grantsgov, "iati": iati, "rss": rss, "reliefweb": reliefweb}
+           "eutenders": eutenders, "grantsgov": grantsgov, "iati": iati, "rss": rss, "reliefweb": reliefweb,
+           "fundingcalls": fundingcalls, "usaspending": usaspending}
 
 
 def load_json(path: Path, default):

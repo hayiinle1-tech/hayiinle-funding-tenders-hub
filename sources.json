@@ -9,14 +9,48 @@
       "enabled": true,
       "notices": true
     },
-    "somalijobs": {"_about": "Somali Jobs tenders page: NGOs, UN agencies, donors and Somali governments. Keeps earlier finds for 45 days.", "enabled": true, "pages": 3, "detail_pages": 25, "keep_days": 45},
-    "findatender": {"_about": "UK Find a Tender official data: UK government (FCDO and others) notices mentioning Somalia.", "enabled": true, "days": 2, "max_pages": 80},
-    "eutenders": {"_about": "EU Funding & Tenders portal: open and forthcoming EU calls mentioning Somalia.", "enabled": true, "keywords": ["somalia", "somaliland"]},
-    "grantsgov": {"_about": "US Grants.gov: open and forecast US grants mentioning Somalia.", "enabled": true, "keywords": ["Somalia", "Somali", "Somaliland", "Mogadishu"]},
+    "somalijobs": {
+      "_about": "Somali Jobs tenders page: NGOs, UN agencies, donors and Somali governments. Keeps earlier finds for 45 days.",
+      "enabled": true,
+      "pages": 3,
+      "detail_pages": 25,
+      "keep_days": 45
+    },
+    "findatender": {
+      "_about": "UK Find a Tender official data: UK government (FCDO and others) notices mentioning Somalia.",
+      "enabled": true,
+      "days": 2,
+      "max_pages": 80
+    },
+    "eutenders": {
+      "_about": "EU Funding & Tenders portal: open and forthcoming EU calls mentioning Somalia.",
+      "enabled": true,
+      "keywords": [
+        "somalia",
+        "somaliland"
+      ]
+    },
+    "grantsgov": {
+      "_about": "US Grants.gov: open and forecast US grants mentioning Somalia.",
+      "enabled": true,
+      "keywords": [
+        "Somalia",
+        "Somali",
+        "Somaliland",
+        "Mogadishu"
+      ]
+    },
+    "usaspending": {
+      "_about": "USAspending.gov: active US government grants and cooperative agreements carried out in Somalia (official data, no key).",
+      "enabled": true,
+      "years_back": 6
+    },
     "ungm": {
       "_about": "UN Global Marketplace: tenders from UNICEF, WFP, UNDP, FAO, IOM, UNHCR, UNOPS and other UN agencies for Somalia.",
       "enabled": true,
-      "country_ids": ["2480"],
+      "country_ids": [
+        "2480"
+      ],
       "include_multi": true,
       "pages": 10
     },
@@ -33,25 +67,52 @@
           "url": "https://www.afdb.org/en/projects-and-operations/procurement.xml",
           "kind": "notices",
           "funder": "AfDB",
-          "keywords": ["somalia", "somalie", "somaliland", "puntland", "jubaland", "mogadishu", "hargeisa", "multinational - somalia"]
+          "keywords": [
+            "somalia",
+            "somalie",
+            "somaliland",
+            "puntland",
+            "jubaland",
+            "mogadishu",
+            "hargeisa",
+            "multinational - somalia"
+          ]
         },
         {
           "name": "Google News: Somalia tenders",
           "url": "https://news.google.com/rss/search?q=Somalia+(tender+OR+%22expression+of+interest%22+OR+procurement+OR+bid)&hl=en-US&gl=US&ceid=US:en",
           "kind": "news",
-          "keywords": ["somali", "mogadishu", "puntland", "jubaland", "hargeisa"]
+          "keywords": [
+            "somali",
+            "mogadishu",
+            "puntland",
+            "jubaland",
+            "hargeisa"
+          ]
         },
         {
           "name": "Google News: Somalia development projects",
           "url": "https://news.google.com/rss/search?q=Somalia+(project+OR+programme)+(%22World+Bank%22+OR+AfDB+OR+UNDP+OR+%22European+Union%22+OR+USAID+OR+financing+OR+grant)&hl=en-US&gl=US&ceid=US:en",
           "kind": "news",
-          "keywords": ["somali", "mogadishu", "puntland", "jubaland", "hargeisa"]
+          "keywords": [
+            "somali",
+            "mogadishu",
+            "puntland",
+            "jubaland",
+            "hargeisa"
+          ]
         },
         {
           "name": "Google News: Somalia contracts & investment",
           "url": "https://news.google.com/rss/search?q=Somalia+(%22contract+awarded%22+OR+%22signs+agreement%22+OR+investment+OR+construction)&hl=en-US&gl=US&ceid=US:en",
           "kind": "news",
-          "keywords": ["somali", "mogadishu", "puntland", "jubaland", "hargeisa"]
+          "keywords": [
+            "somali",
+            "mogadishu",
+            "puntland",
+            "jubaland",
+            "hargeisa"
+          ]
         }
       ]
     },
@@ -59,6 +120,164 @@
       "_about": "Optional. Needs a free approved appname saved as the RELIEFWEB_APPNAME repository secret.",
       "enabled": true,
       "consultancies_only": true
+    },
+    "fundingcalls": {
+      "_about": "Open funding calls from grant-listing sites and donor portals. Calls naming Somalia appear on the tracker; all open calls tied to Africa or open worldwide go to data/calls.json for the funders finder page.",
+      "enabled": true,
+      "keep_days": 45,
+      "sources": [
+        {
+          "name": "UN Partner Portal",
+          "type": "unpp",
+          "home": "https://www.unpartnerportal.org/landing/opportunities/"
+        },
+        {
+          "name": "GOV.UK international development funding",
+          "type": "govuk",
+          "funder": "UK government (FCDO and others)"
+        },
+        {
+          "name": "EU Funding & Tenders (Africa calls)",
+          "type": "eu",
+          "keywords": [
+            "africa"
+          ]
+        },
+        {
+          "name": "Grants.gov (Africa)",
+          "type": "grantsgov",
+          "keywords": [
+            "Africa",
+            "Sub-Saharan"
+          ]
+        },
+        {
+          "name": "fundsforNGOs",
+          "type": "rss",
+          "url": "https://www.fundsforngos.org/feed/"
+        },
+        {
+          "name": "Opportunity Desk (Africa)",
+          "type": "rss",
+          "url": "https://opportunitydesk.org/category/africa/feed/",
+          "default_scope": "Africa-wide"
+        },
+        {
+          "name": "African NGOs",
+          "type": "rss",
+          "url": "https://www.africanngos.org/feed/",
+          "must": "grant|fund|call for proposals|call for applications|award|prize|challenge|accelerator|fellowship",
+          "default_scope": "Africa-wide"
+        },
+        {
+          "name": "YouthHubAfrica",
+          "type": "rss",
+          "url": "https://opportunities.youthhubafrica.org/feed/",
+          "default_scope": "Africa-wide"
+        },
+        {
+          "name": "Youth Opportunities",
+          "type": "rss",
+          "url": "https://www.youthop.com/feed/",
+          "must": "grant|fund|call for proposals|call for applications|award|prize|challenge|accelerator|fellowship"
+        },
+        {
+          "name": "NGOs.ke (Kenya)",
+          "type": "rss",
+          "url": "https://ngos.ke/feed/",
+          "must": "grant|fund|call for proposals|call for applications",
+          "countries": [
+            "KE"
+          ]
+        },
+        {
+          "name": "African Women's Development Fund",
+          "type": "rss",
+          "url": "https://awdf.org/feed/",
+          "must": "call for proposals|grant|funding opportunit|fund",
+          "funder": "African Women's Development Fund",
+          "default_scope": "Africa-wide"
+        },
+        {
+          "name": "NGO Finder (South Africa)",
+          "type": "ngofinder",
+          "url": "https://ngofinder.co.za/funding/"
+        },
+        {
+          "name": "Global Innovation Fund",
+          "type": "page",
+          "url": "https://www.globalinnovation.fund/apply-for-funding",
+          "funder": "Global Innovation Fund",
+          "scope": "Open worldwide",
+          "title": "Global Innovation Fund: apply for funding (rolling)",
+          "eligibility": "Innovations for people living on under $5 a day, in developing countries; grants, loans and equity."
+        },
+        {
+          "name": "MIT Solve",
+          "type": "page",
+          "url": "https://solve.mit.edu/challenges",
+          "funder": "MIT Solve",
+          "scope": "Open worldwide",
+          "title": "MIT Solve open challenges",
+          "eligibility": "Tech-based solutions from anyone, anywhere; see each challenge."
+        },
+        {
+          "name": "African Union Civic Tech Fund",
+          "type": "page",
+          "url": "https://au.int/en/auctf",
+          "funder": "African Union Commission and GIZ",
+          "scope": "Africa-wide",
+          "amount": "up to €15,000",
+          "title": "African Union Civic Tech Fund"
+        },
+        {
+          "name": "Ashden Awards",
+          "type": "page",
+          "url": "https://ashden.org/awards",
+          "funder": "Ashden",
+          "scope": "Open worldwide",
+          "title": "Ashden Awards (climate solutions)"
+        },
+        {
+          "name": "UNDP Nigeria GEF Small Grants",
+          "type": "page",
+          "url": "https://www.undp.org/nigeria",
+          "funder": "UNDP / Global Environment Facility",
+          "countries": [
+            "NG"
+          ],
+          "amount": "up to $75,000",
+          "title": "GEF Small Grants Programme, Nigeria (UNDP)",
+          "eligibility": "Community groups and NGOs in Nigeria."
+        },
+        {
+          "name": "Canada Fund for Local Initiatives",
+          "type": "page",
+          "url": "https://www.international.gc.ca/world-monde/funding-financement/cfli-fcil/index.aspx",
+          "funder": "Government of Canada",
+          "scope": "Check eligibility",
+          "title": "Canada Fund for Local Initiatives",
+          "eligibility": "Local organisations in eligible countries, through the Canadian embassy or high commission that covers the country."
+        },
+        {
+          "name": "Grants for NGOs in Nigeria (StartupMapHub)",
+          "type": "page",
+          "url": "https://startupmaphub.com/blog/grants-for-ngos-in-nigeria",
+          "countries": [
+            "NG"
+          ],
+          "title": "Grants for NGOs in Nigeria: list of open funders"
+        },
+        {
+          "name": "NGOs.ke grants for CBOs",
+          "type": "page",
+          "url": "https://ngos.ke/grants-for-cbos-kenya/",
+          "countries": [
+            "KE"
+          ],
+          "title": "Grants for community-based organisations in Kenya"
+        }
+      ]
     }
   }
 }

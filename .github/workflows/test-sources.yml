@@ -7,7 +7,7 @@ on:
   workflow_dispatch:   # run by hand from the Actions tab to compare sources
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test:
@@ -43,6 +43,24 @@ jobs:
           for k, (a, b, c) in sorted(rows.items(), key=lambda x: -x[1][0]):
               print(f"| {k} | {a} | {b} | {c} |")
           PY
+      - name: Save a short test report on this branch
+        run: |
+          mkdir -p test-report
+          python - <<'PY'
+          import json
+          m = json.load(open("data/meta.json"))
+          c = json.load(open("data/calls_meta.json")) if __import__("os").path.exists("data/calls_meta.json") else {}
+          calls = json.load(open("data/calls.json")) if c else []
+          som = [n for n in json.load(open("data/notices.json")) if any(s.get("source") in [x["source"] for x in c.get("sources", [])] + ["USAspending.gov"] for s in n.get("sources", []))]
+          json.dump({"tracker_sources": m["sources"], "calls_meta": c, "sample_calls": calls[:40],
+                     "somalia_notices_from_new_sources": [{"title": n["title"], "deadline": n.get("deadline"), "src": [s["source"] for s in n["sources"]]} for n in som][:40],
+                     "usaspending_projects": sum(1 for p in json.load(open("data/projects.json")) if any(s["source"] == "USAspending.gov" for s in p["sources"]))},
+                    open("test-report/report.json", "w"), indent=1, ensure_ascii=False)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add test-report/report.json
+          git commit -m "Test report" && git push || true
       - uses: actions/upload-artifact@v4
         with:
           name: test-data
