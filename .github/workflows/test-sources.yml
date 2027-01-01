@@ -7,7 +7,7 @@ on:
   workflow_dispatch:   # run by hand from the Actions tab to compare sources
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test:
@@ -43,6 +43,21 @@ jobs:
           for k, (a, b, c) in sorted(rows.items(), key=lambda x: -x[1][0]):
               print(f"| {k} | {a} | {b} | {c} |")
           PY
+      - name: Save test report on this branch
+        run: |
+          mkdir -p test-report
+          python - <<'PY'
+          import json
+          c = json.load(open("data/calls_meta.json")); calls = json.load(open("data/calls.json"))
+          n = json.load(open("data/notices.json"))
+          som = [{"t": x["title"], "d": x.get("deadline"), "s": [s["source"] for s in x["sources"]]} for x in n
+                 if any(s["source"] in [y["source"] for y in c["sources"]] for s in x["sources"])]
+          json.dump({"calls_meta": c, "n_calls": len(calls), "somalia": som,
+                     "by_source": __import__("collections").Counter(x["source"] for x in calls)}, open("test-report/report.json", "w"), indent=1)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add test-report/report.json && git commit -m "Test report" && git push || true
       - uses: actions/upload-artifact@v4
         with:
           name: test-data
