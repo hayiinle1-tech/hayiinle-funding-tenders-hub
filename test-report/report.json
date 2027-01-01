@@ -1,0 +1,274 @@
+{
+ "calls_meta": {
+  "updated_at": "2027-01-01 18:09 UTC",
+  "calls": 270,
+  "somalia": 3,
+  "abroad": 157,
+  "sources": [
+   {
+    "source": "UN Partner Portal",
+    "ok": true,
+    "found": 35
+   },
+   {
+    "source": "GOV.UK international development funding",
+    "ok": true,
+    "found": 9
+   },
+   {
+    "source": "EU Funding & Tenders (Africa calls)",
+    "ok": true,
+    "found": 24
+   },
+   {
+    "source": "Grants.gov (Africa)",
+    "ok": true,
+    "found": 15
+   },
+   {
+    "source": "fundsforNGOs",
+    "ok": true,
+    "found": 99
+   },
+   {
+    "source": "Opportunity Desk (Africa)",
+    "ok": true,
+    "found": 9
+   },
+   {
+    "source": "African NGOs",
+    "ok": true,
+    "found": 10
+   },
+   {
+    "source": "NGOs.ke (Kenya)",
+    "ok": true,
+    "found": 0
+   },
+   {
+    "source": "African Women's Development Fund",
+    "ok": true,
+    "found": 0
+   },
+   {
+    "source": "NGO Finder (South Africa)",
+    "ok": true,
+    "found": 12
+   },
+   {
+    "source": "fundsforNGOs (news site)",
+    "ok": true,
+    "found": 75
+   },
+   {
+    "source": "Opportunity Desk (awards and grants)",
+    "ok": true,
+    "found": 10
+   },
+   {
+    "source": "Opportunities For Africans",
+    "ok": true,
+    "found": 4
+   },
+   {
+    "source": "Opportunities for Youth",
+    "ok": true,
+    "found": 4
+   },
+   {
+    "source": "Hedley Lewis open grants",
+    "ok": true,
+    "found": 375
+   },
+   {
+    "source": "Funds for African NGOs",
+    "ok": true,
+    "found": 20
+   },
+   {
+    "source": "Grants & Proposals",
+    "ok": true,
+    "found": 50
+   },
+   {
+    "source": "Aventis West open calls (Africa)",
+    "ok": true,
+    "found": 44
+   },
+   {
+    "source": "Grants.gov (US embassy grants in Africa)",
+    "ok": true,
+    "found": 6
+   },
+   {
+    "source": "Global Innovation Fund",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "MIT Solve",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "African Union Civic Tech Fund",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "Ashden Awards",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "Canada Fund for Local Initiatives",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "Grants for NGOs in Nigeria (StartupMapHub)",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "NGOs.ke grants for CBOs",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "GOV.UK Find a Grant",
+    "ok": true,
+    "found": 117
+   },
+   {
+    "source": "California Grants Portal",
+    "ok": true,
+    "found": 160
+   },
+   {
+    "source": "Community Wealth Fund",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "UnLtd Awards",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "UK StartUp Awards",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "Innovation & Growth Fund (Wales)",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "Haberdashers' Small Grants",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "QEST",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "Regional EDGE (Scotland)",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "Funding Wales",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "Charity Excellence Funding Finder",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "Zeffy Grant Finder",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "Texas eGrants",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "New York Grant Portal",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "Illinois Opportunity List",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "Canada.ca Funding Programs",
+    "ok": true,
+    "found": 1
+   },
+   {
+    "source": "GrantConnect (Australia)",
+    "ok": false,
+    "error": "GET failed https://www.grants.gov.au/: HTTP Error 403: Forbidden"
+   }
+  ]
+ },
+ "n_calls": 270,
+ "somalia": [
+  {
+   "t": "Italian Agency for Development Cooperation (AICS), Nairobi office: Emergency initiative for the humanitarian and environmental crisis in Somalia (AID 013591)",
+   "d": "2027-01-11",
+   "s": [
+    "Hedley Lewis open grants"
+   ]
+  },
+  {
+   "t": "UK Foreign, Commonwealth & Development Office (FCDO): Global Mine Action Programme 4 (GMAP4): call for proposals",
+   "d": "2027-01-22",
+   "s": [
+    "Hedley Lewis open grants"
+   ]
+  },
+  {
+   "t": "Global Mine Action Programme 4 (GMAP4)",
+   "d": "2027-01-22",
+   "s": [
+    "GOV.UK international development funding"
+   ]
+  }
+ ],
+ "by_source": {
+  "Hedley Lewis open grants": 162,
+  "NGO Finder (South Africa)": 12,
+  "fundsforNGOs": 17,
+  "Aventis West open calls (Africa)": 21,
+  "Opportunity Desk (awards and grants)": 1,
+  "Grants & Proposals": 13,
+  "Opportunities For Africans": 4,
+  "Opportunity Desk (Africa)": 7,
+  "GOV.UK international development funding": 2,
+  "UN Partner Portal": 1,
+  "NGOs.ke grants for CBOs": 1,
+  "EU Funding & Tenders (Africa calls)": 9,
+  "Grants.gov (US embassy grants in Africa)": 3,
+  "Grants.gov (Africa)": 6,
+  "Grants for NGOs in Nigeria (StartupMapHub)": 1,
+  "African NGOs": 2,
+  "African Union Civic Tech Fund": 1,
+  "fundsforNGOs (news site)": 2,
+  "Ashden Awards": 1,
+  "Canada Fund for Local Initiatives": 1,
+  "Global Innovation Fund": 1,
+  "NGOs.ke (Kenya)": 1,
+  "MIT Solve": 1
+ }
+}
