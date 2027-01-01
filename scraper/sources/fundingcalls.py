@@ -163,7 +163,10 @@ def _rss(src: dict) -> list[dict]:
             continue
         if skip and skip.search(title):
             continue
-        out.append(item(src, title=title, summary=summary, url=it.get("link") or it.get("guid") or it.get("id"),
+        funder = src.get("funder", "")
+        if src.get("funder_prefix") and ": " in title:  # "Funder: Call name" titles
+            funder, title = title.split(": ", 1)
+        out.append(item(src, title=title, summary=summary, url=it.get("link") or it.get("guid") or it.get("id"), funder=funder,
                         published=iso_date(it.get("pubdate") or it.get("published") or it.get("updated") or it.get("date")),
                         countries=src.get("countries") or []))
     return out

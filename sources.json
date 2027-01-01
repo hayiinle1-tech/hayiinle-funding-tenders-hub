@@ -252,7 +252,8 @@
         {
           "name": "Hedley Lewis open grants",
           "type": "rss",
-          "url": "https://hedleylewis.com/funding/feed.xml"
+          "url": "https://hedleylewis.com/funding/feed.xml",
+          "funder_prefix": true
         },
         {
           "name": "Funds for African NGOs",
