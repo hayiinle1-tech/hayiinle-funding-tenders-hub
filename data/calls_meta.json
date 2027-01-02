@@ -1,6 +1,6 @@
 {
- "updated_at": "2027-01-02 06:07 UTC",
- "calls": 270,
+ "updated_at": "2027-01-02 13:47 UTC",
+ "calls": 278,
  "somalia": 3,
  "abroad": 157,
  "sources": [
@@ -42,7 +42,7 @@
   {
    "source": "NGOs.ke (Kenya)",
    "ok": true,
-   "found": 1
+   "found": 4
   },
   {
    "source": "African Women's Development Fund",
